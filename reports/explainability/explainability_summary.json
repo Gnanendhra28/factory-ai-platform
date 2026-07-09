@@ -1,0 +1,32 @@
+{
+    "feature_importance": {
+        "highest_importance": 0.5930246356562638,
+        "least_important_feature": "cat__Type_H",
+        "lowest_importance": 0.03390766747417689,
+        "mean_importance": 0.3160894827981088,
+        "median_importance": 0.2794231336177416,
+        "most_important_feature": "num__Tool wear [min]",
+        "number_of_features": 13
+    },
+    "generated_reports": [
+        "feature_importance.csv",
+        "summary_plot.png",
+        "bar_plot.png",
+        "beeswarm_plot.png",
+        "waterfall_0.png",
+        "decision_0.png",
+        "force_0.html",
+        "explainability_report.html"
+    ],
+    "global_explanations": {
+        "number_of_features": 13,
+        "plots": [
+            "summary_plot",
+            "bar_plot",
+            "beeswarm_plot",
+            "dependence_plot"
+        ],
+        "top_feature": "num__Tool wear [min]",
+        "top_importance": 0.5930246356562638
+    }
+}

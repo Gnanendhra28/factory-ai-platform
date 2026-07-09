@@ -1,0 +1,10 @@
+{
+    "model": "LightGBM",
+    "metrics": {
+        "Accuracy": 0.993,
+        "Precision": 0.95,
+        "Recall": 0.8382352941176471,
+        "F1": 0.890625,
+        "ROC-AUC": 0.9789915966386554
+    }
+}
