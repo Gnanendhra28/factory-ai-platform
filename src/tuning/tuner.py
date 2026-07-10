@@ -25,14 +25,13 @@ from typing import Any
 
 import joblib
 import optuna
-
-from optuna.samplers import TPESampler
 from optuna.pruners import MedianPruner
+from optuna.samplers import TPESampler
 
 from src.config.settings import (
     MODELS_DIR,
-    REPORTS_DIR,
     RANDOM_STATE,
+    REPORTS_DIR,
 )
 
 from .objective import ObjectiveFactory
@@ -44,19 +43,12 @@ logger = logging.getLogger(__name__)
 class OptunaTuner:
 
     def __init__(
-
         self,
-
         model_name: str,
-
         pipeline,
-
         X,
-
         y,
-
         random_state: int = RANDOM_STATE,
-
     ):
 
         self.model_name = model_name
@@ -72,54 +64,32 @@ class OptunaTuner:
     # -------------------------------------------------------------
 
     def optimize(
-
         self,
-
         n_trials: int = 50,
-
     ) -> optuna.study.Study:
-
         """
         Execute hyperparameter optimization.
         """
 
-        storage = (
-            REPORTS_DIR /
-            f"{self.model_name}_study.db"
-        )
+        storage = REPORTS_DIR / f"{self.model_name}_study.db"
 
         study = optuna.create_study(
-
             direction="maximize",
-
             study_name=self.model_name,
-
             storage=f"sqlite:///{storage}",
-
             load_if_exists=True,
-
             sampler=TPESampler(
-
                 seed=self.random_state,
-
             ),
-
             pruner=MedianPruner(),
-
         )
 
         objective = ObjectiveFactory(
-
             model_name=self.model_name,
-
             pipeline=self.pipeline,
-
             X=self.X,
-
             y=self.y,
-
             random_state=self.random_state,
-
         )
 
         logger.info(
@@ -128,18 +98,12 @@ class OptunaTuner:
         )
 
         study.optimize(
-
             objective,
-
             n_trials=n_trials,
-
             gc_after_trial=True,
-
         )
 
-        logger.info(
-            "Optimization Finished"
-        )
+        logger.info("Optimization Finished")
 
         self._save_best_parameters(study)
 
@@ -148,13 +112,9 @@ class OptunaTuner:
     # -------------------------------------------------------------
 
     def train_best_model(
-
         self,
-
         study,
-
     ):
-
         """
         Train final model using
         best hyperparameters.
@@ -170,32 +130,18 @@ class OptunaTuner:
             best_params,
         )
 
-        estimator.set_params(
-            **cleaned
-        )
+        estimator.set_params(**cleaned)
 
         pipeline.fit(
-
             self.X,
-
             self.y,
-
         )
 
-        output = (
-
-            MODELS_DIR /
-
-            f"{self.model_name}_optimized.pkl"
-
-        )
+        output = MODELS_DIR / f"{self.model_name}_optimized.pkl"
 
         joblib.dump(
-
             pipeline,
-
             output,
-
         )
 
         logger.info(
@@ -208,11 +154,8 @@ class OptunaTuner:
     # -------------------------------------------------------------
 
     def _save_best_parameters(
-
         self,
-
         study,
-
     ):
 
         REPORTS_DIR.mkdir(
@@ -220,42 +163,25 @@ class OptunaTuner:
             exist_ok=True,
         )
 
-        output = (
+        output = REPORTS_DIR / f"{self.model_name}_best_parameters.json"
 
-            REPORTS_DIR /
-
-            f"{self.model_name}_best_parameters.json"
-
-        )
-
-        cleaned = self._remove_prefixes(
-            study.best_trial.params
-        )
+        cleaned = self._remove_prefixes(study.best_trial.params)
 
         with open(
-
             output,
-
             "w",
-
             encoding="utf-8",
-
         ) as fp:
 
             json.dump(
-
                 cleaned,
-
                 fp,
-
                 indent=4,
-
             )
 
     # -------------------------------------------------------------
 
     @staticmethod
-
     def _remove_prefixes(
         params: dict,
     ) -> dict:
@@ -266,9 +192,7 @@ class OptunaTuner:
 
             if "_" in key:
 
-                cleaned[
-                    key.split("_", 1)[1]
-                ] = value
+                cleaned[key.split("_", 1)[1]] = value
 
             else:
 

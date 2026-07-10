@@ -18,10 +18,10 @@ from src.config.settings import (
     MODELS_DIR,
     PROCESSED_DATA_DIR,
 )
-from src.pipeline.train_pipeline import prepare_dataset
 from src.explainability.xai_pipeline import (
     ExplainabilityPipeline,
 )
+from src.pipeline.train_pipeline import prepare_dataset
 
 
 def main() -> None:
@@ -33,15 +33,11 @@ def main() -> None:
     print("Loading model...")
     print("=" * 60)
 
-    pipeline = joblib.load(
-        MODELS_DIR / "best_model.pkl"
-    )
+    pipeline = joblib.load(MODELS_DIR / "best_model.pkl")
 
     print("Loading dataset...")
 
-    df = pd.read_csv(
-        PROCESSED_DATA_DIR / "processed_ai4i.csv"
-    )
+    df = pd.read_csv(PROCESSED_DATA_DIR / "processed_ai4i.csv")
 
     X, _ = prepare_dataset(df)
 

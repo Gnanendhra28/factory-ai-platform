@@ -4,6 +4,7 @@ import pandas as pd
 from src.evaluation.model_factory import build_model_pipelines
 from src.tuning.objective import ObjectiveFactory
 
+
 df = pd.read_csv("data/processed/processed_ai4i.csv")
 
 target = "Machine failure"

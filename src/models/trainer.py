@@ -15,12 +15,12 @@ from pathlib import Path
 
 from database.load_dataset import load_dataset
 from src.features.engineer import create_features
-from src.models.splitter import split_data
-from src.models.train import train_models
 from src.models.evaluate import evaluate_models
 from src.models.metrics import print_metrics
-from src.models.save_model import save_model
 from src.models.registry import register_model
+from src.models.save_model import save_model
+from src.models.splitter import split_data
+from src.models.train import train_models
 
 
 class Trainer:
@@ -69,12 +69,7 @@ class Trainer:
 
         print("\nSplitting Dataset...")
 
-        (
-            self.X_train,
-            self.X_test,
-            self.y_train,
-            self.y_test
-        ) = split_data(self.df)
+        (self.X_train, self.X_test, self.y_train, self.y_test) = split_data(self.df)
 
         print("Train Shape :", self.X_train.shape)
         print("Test Shape  :", self.X_test.shape)
@@ -86,10 +81,7 @@ class Trainer:
 
         print("\nTraining Models...")
 
-        self.models = train_models(
-            self.X_train,
-            self.y_train
-        )
+        self.models = train_models(self.X_train, self.y_train)
 
         print("Training Completed")
 
@@ -100,15 +92,9 @@ class Trainer:
 
         print("\nEvaluating Models...")
 
-        self.results = evaluate_models(
-            self.models,
-            self.X_test,
-            self.y_test
-        )
+        self.results = evaluate_models(self.models, self.X_test, self.y_test)
 
-        self.metrics = print_metrics(
-            self.results
-        )
+        self.metrics = print_metrics(self.results)
 
     # ------------------------------
     # Save Models
@@ -117,24 +103,13 @@ class Trainer:
 
         print("\nSaving Models...")
 
-        Path("data/models").mkdir(
-            parents=True,
-            exist_ok=True
-        )
+        Path("data/models").mkdir(parents=True, exist_ok=True)
 
         for model_name, model in self.models.items():
 
-            filename = (
-                model_name
-                .lower()
-                .replace(" ", "_")
-                + ".pkl"
-            )
+            filename = model_name.lower().replace(" ", "_") + ".pkl"
 
-            save_model(
-                model,
-                filename
-            )
+            save_model(model, filename)
 
         print("All Models Saved")
 
@@ -147,17 +122,11 @@ class Trainer:
 
         best_model = self.models[best_model_name]
 
-        save_model(
-            best_model,
-            "best_model.pkl"
-        )
+        save_model(best_model, "best_model.pkl")
 
         print(f"\nBest Model : {best_model_name}")
 
-        register_model(
-            best_model_name,
-            self.results[best_model_name]
-        )
+        register_model(best_model_name, self.results[best_model_name])
 
     # ------------------------------
     # Complete Pipeline

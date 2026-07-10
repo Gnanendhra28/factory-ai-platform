@@ -30,17 +30,17 @@ from typing import Dict, List, Tuple
 
 import numpy as np
 import pandas as pd
-
 from sklearn.base import clone
-from sklearn.model_selection import StratifiedKFold
 from sklearn.metrics import (
     accuracy_score,
     balanced_accuracy_score,
+    f1_score,
     precision_score,
     recall_score,
-    f1_score,
     roc_auc_score,
 )
+from sklearn.model_selection import StratifiedKFold
+
 
 logger = logging.getLogger(__name__)
 
@@ -106,101 +106,57 @@ class ModelEvaluationResult:
     @property
     def mean_accuracy(self) -> float:
 
-        return float(
-            np.mean(
-                [x.accuracy for x in self.fold_results]
-            )
-        )
+        return float(np.mean([x.accuracy for x in self.fold_results]))
 
     @property
     def mean_balanced_accuracy(self) -> float:
 
-        return float(
-            np.mean(
-                [x.balanced_accuracy for x in self.fold_results]
-            )
-        )
+        return float(np.mean([x.balanced_accuracy for x in self.fold_results]))
 
     @property
     def mean_precision(self) -> float:
 
-        return float(
-            np.mean(
-                [x.precision for x in self.fold_results]
-            )
-        )
+        return float(np.mean([x.precision for x in self.fold_results]))
 
     @property
     def mean_recall(self) -> float:
 
-        return float(
-            np.mean(
-                [x.recall for x in self.fold_results]
-            )
-        )
+        return float(np.mean([x.recall for x in self.fold_results]))
 
     @property
     def mean_f1(self) -> float:
 
-        return float(
-            np.mean(
-                [x.f1 for x in self.fold_results]
-            )
-        )
+        return float(np.mean([x.f1 for x in self.fold_results]))
 
     @property
     def mean_roc_auc(self) -> float:
 
-        return float(
-            np.mean(
-                [x.roc_auc for x in self.fold_results]
-            )
-        )
+        return float(np.mean([x.roc_auc for x in self.fold_results]))
 
     @property
     def std_accuracy(self) -> float:
 
-        return float(
-            np.std(
-                [x.accuracy for x in self.fold_results]
-            )
-        )
+        return float(np.std([x.accuracy for x in self.fold_results]))
 
     @property
     def std_precision(self) -> float:
 
-        return float(
-            np.std(
-                [x.precision for x in self.fold_results]
-            )
-        )
+        return float(np.std([x.precision for x in self.fold_results]))
 
     @property
     def std_recall(self) -> float:
 
-        return float(
-            np.std(
-                [x.recall for x in self.fold_results]
-            )
-        )
+        return float(np.std([x.recall for x in self.fold_results]))
 
     @property
     def std_f1(self) -> float:
 
-        return float(
-            np.std(
-                [x.f1 for x in self.fold_results]
-            )
-        )
+        return float(np.std([x.f1 for x in self.fold_results]))
 
     @property
     def std_roc_auc(self) -> float:
 
-        return float(
-            np.std(
-                [x.roc_auc for x in self.fold_results]
-            )
-        )
+        return float(np.std([x.roc_auc for x in self.fold_results]))
 
 
 # ============================================================
@@ -234,8 +190,7 @@ class CrossValidationEngine:
         )
 
         logger.info(
-            "CrossValidationEngine initialized "
-            "(folds=%s)",
+            "CrossValidationEngine initialized " "(folds=%s)",
             n_splits,
         )
 
@@ -252,37 +207,30 @@ class CrossValidationEngine:
     ) -> FoldMetrics:
 
         return FoldMetrics(
-
             fold=fold,
-
             accuracy=accuracy_score(
                 y_true,
                 y_pred,
             ),
-
             balanced_accuracy=balanced_accuracy_score(
                 y_true,
                 y_pred,
             ),
-
             precision=precision_score(
                 y_true,
                 y_pred,
                 zero_division=0,
             ),
-
             recall=recall_score(
                 y_true,
                 y_pred,
                 zero_division=0,
             ),
-
             f1=f1_score(
                 y_true,
                 y_pred,
                 zero_division=0,
             ),
-
             roc_auc=roc_auc_score(
                 y_true,
                 y_score,
@@ -359,33 +307,26 @@ class CrossValidationEngine:
                 y_train,
             )
 
-            y_pred = estimator.predict(
-                X_valid
-            )
+            y_pred = estimator.predict(X_valid)
 
             if hasattr(
                 estimator,
                 "predict_proba",
             ):
 
-                y_score = estimator.predict_proba(
-                    X_valid
-                )[:, 1]
+                y_score = estimator.predict_proba(X_valid)[:, 1]
 
             elif hasattr(
                 estimator,
                 "decision_function",
             ):
 
-                y_score = estimator.decision_function(
-                    X_valid
-                )
+                y_score = estimator.decision_function(X_valid)
 
             else:
 
                 logger.warning(
-                    "%s does not support probability "
-                    "estimation. Using predictions.",
+                    "%s does not support probability " "estimation. Using predictions.",
                     model_name,
                 )
 
@@ -402,13 +343,9 @@ class CrossValidationEngine:
                 metrics,
             )
 
-            result.oof_true.extend(
-                y_valid.tolist()
-            )
+            result.oof_true.extend(y_valid.tolist())
 
-            result.oof_pred.extend(
-                y_pred.tolist()
-            )
+            result.oof_pred.extend(y_pred.tolist())
 
             result.oof_score.extend(
                 np.asarray(
@@ -417,10 +354,7 @@ class CrossValidationEngine:
             )
 
             logger.info(
-                "Fold %d completed | "
-                "Accuracy=%.4f | "
-                "F1=%.4f | "
-                "ROC-AUC=%.4f",
+                "Fold %d completed | " "Accuracy=%.4f | " "F1=%.4f | " "ROC-AUC=%.4f",
                 fold_number,
                 metrics.accuracy,
                 metrics.f1,
@@ -493,9 +427,7 @@ class CrossValidationEngine:
                     y=y,
                 )
 
-                evaluation_results[
-                    model_name
-                ] = result
+                evaluation_results[model_name] = result
 
                 logger.info(
                     "%s completed successfully.",
@@ -535,8 +467,7 @@ class CrossValidationEngine:
             except Exception:
 
                 logger.exception(
-                    "Cross-validation failed "
-                    "for model '%s'.",
+                    "Cross-validation failed " "for model '%s'.",
                     model_name,
                 )
 
@@ -544,9 +475,7 @@ class CrossValidationEngine:
             "=" * 70,
         )
 
-        logger.info(
-            "Cross-validation finished."
-        )
+        logger.info("Cross-validation finished.")
 
         logger.info(
             "Successfully evaluated %d/%d models.",
@@ -579,9 +508,7 @@ class CrossValidationEngine:
             Summary table sorted by Mean ROC-AUC.
         """
 
-        logger.info(
-            "Creating cross-validation summary dataframe."
-        )
+        logger.info("Creating cross-validation summary dataframe.")
 
         summary_rows = []
 
@@ -626,12 +553,12 @@ class CrossValidationEngine:
         ).reset_index(drop=True)
 
         logger.info(
-            "Cross-validation summary dataframe created "
-            "with %d evaluated models.",
+            "Cross-validation summary dataframe created " "with %d evaluated models.",
             len(summary_df),
         )
 
         return summary_df
+
     def create_fold_dataframe(
         self,
         evaluation_results: Dict[str, ModelEvaluationResult],
@@ -667,6 +594,8 @@ class CrossValidationEngine:
         )
 
         return fold_df
+
+
 def evaluate_models_with_cv(
     models: Dict[str, object],
     X: pd.DataFrame,
@@ -742,9 +671,7 @@ def select_best_model(
         )
 
     if not evaluation_results:
-        raise ValueError(
-            "No evaluation results were provided."
-        )
+        raise ValueError("No evaluation results were provided.")
 
     attribute = metric_mapping[metric]
 
@@ -756,13 +683,10 @@ def select_best_model(
         ),
     )
 
-    best_result = evaluation_results[
-        best_name
-    ]
+    best_result = evaluation_results[best_name]
 
     logger.info(
-        "Best model selected: %s "
-        "(%s = %.4f)",
+        "Best model selected: %s " "(%s = %.4f)",
         best_name,
         metric,
         getattr(

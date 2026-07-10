@@ -20,6 +20,7 @@ from typing import Dict
 
 import pandas as pd
 
+
 logger = logging.getLogger(__name__)
 
 # -----------------------------------------------------------------------------
@@ -73,12 +74,8 @@ class Preprocessor:
             {
                 "Type": [machine_type],
                 "Air temperature [K]": [payload["air_temperature_k"]],
-                "Process temperature [K]": [
-                    payload["process_temperature_k"]
-                ],
-                "Rotational speed [rpm]": [
-                    payload["rotational_speed_rpm"]
-                ],
+                "Process temperature [K]": [payload["process_temperature_k"]],
+                "Rotational speed [rpm]": [payload["rotational_speed_rpm"]],
                 "Torque [Nm]": [payload["torque_nm"]],
                 "Tool wear [min]": [payload["tool_wear_min"]],
             }
@@ -98,26 +95,14 @@ class Preprocessor:
 
         df["Temperature Difference"] = process_temp - air_temp
 
-        df["Power Estimate"] = (
-            2.0
-            * 3.141592653589793
-            * speed
-            * torque
-            / 60000
-        )
+        df["Power Estimate"] = 2.0 * 3.141592653589793 * speed * torque / 60000
 
         df["Wear Rate"] = wear / (speed + 1)
 
-        df["Temperature Stress"] = (
-            df["Temperature Difference"] * torque
-        )
+        df["Temperature Stress"] = df["Temperature Difference"] * torque
 
-        df["Health Score"] = (
-            speed / (wear + 1)
-        )
+        df["Health Score"] = speed / (wear + 1)
 
-        logger.info(
-            "Inference preprocessing completed successfully."
-        )
+        logger.info("Inference preprocessing completed successfully.")
 
         return df

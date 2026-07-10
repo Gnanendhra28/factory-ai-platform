@@ -2,6 +2,7 @@ import pandas as pd
 
 from database.connection import engine
 
+
 query = """
 
 SELECT *
@@ -12,9 +13,6 @@ LIMIT 10;
 
 """
 
-df = pd.read_sql(
-    query,
-    engine
-)
+df = pd.read_sql(query, engine)
 
 print(df)

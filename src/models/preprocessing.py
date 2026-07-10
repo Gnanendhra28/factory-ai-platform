@@ -7,23 +7,12 @@ def build_preprocessor(X):
 
     categorical_features = ["Type"]
 
-    numerical_features = [
-        col for col in X.columns
-        if col not in categorical_features
-    ]
+    numerical_features = [col for col in X.columns if col not in categorical_features]
 
     preprocessor = ColumnTransformer(
         transformers=[
-            (
-                "num",
-                StandardScaler(),
-                numerical_features
-            ),
-            (
-                "cat",
-                OneHotEncoder(handle_unknown="ignore"),
-                categorical_features
-            )
+            ("num", StandardScaler(), numerical_features),
+            ("cat", OneHotEncoder(handle_unknown="ignore"), categorical_features),
         ]
     )
 

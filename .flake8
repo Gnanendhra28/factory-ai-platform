@@ -1,0 +1,36 @@
+[flake8]
+
+# ==========================================================
+# SmartFactory AI Platform
+# Flake8 Configuration
+# ==========================================================
+
+max-line-length = 88
+
+max-complexity = 10
+
+extend-ignore =
+    E203,
+    W503
+
+exclude =
+    .git,
+    __pycache__,
+    .venv,
+    venv,
+    env,
+    build,
+    dist,
+    .pytest_cache,
+    .mypy_cache,
+    notebooks,
+    artifacts
+
+per-file-ignores =
+    __init__.py:F401
+
+statistics = True
+
+count = True
+
+show-source = True

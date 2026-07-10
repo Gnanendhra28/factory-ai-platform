@@ -27,6 +27,7 @@ from src.evaluation.reporting import (
     save_roc_curve_plot,
 )
 
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s | %(levelname)s | %(message)s",
@@ -41,9 +42,7 @@ def infer_target_column(df: pd.DataFrame) -> str:
     for candidate in TARGET_COLUMN_CANDIDATES:
         if candidate in df.columns:
             return candidate
-    raise KeyError(
-        f"Could not infer target column. Tried: {TARGET_COLUMN_CANDIDATES}"
-    )
+    raise KeyError(f"Could not infer target column. Tried: {TARGET_COLUMN_CANDIDATES}")
 
 
 def prepare_dataset(df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.Series]:
@@ -98,7 +97,13 @@ def run() -> None:
     )
 
     summary_df = summary_df.sort_values(
-        by=["mean_f1", "mean_roc_auc", "mean_recall", "mean_precision", "mean_accuracy"],
+        by=[
+            "mean_f1",
+            "mean_roc_auc",
+            "mean_recall",
+            "mean_precision",
+            "mean_accuracy",
+        ],
         ascending=False,
     )
 
@@ -149,7 +154,9 @@ def run() -> None:
         fold_df=fold_df,
         best_model_name=best_model_name,
         reports_dir=reports_dir,
-        feature_importance_path=feature_importance_path if generated_feature_importance else None,
+        feature_importance_path=(
+            feature_importance_path if generated_feature_importance else None
+        ),
     )
 
     # Save the fitted best model too, so the CV pipeline can directly feed deployment later.

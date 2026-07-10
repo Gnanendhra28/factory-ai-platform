@@ -1,0 +1,23 @@
+artifact_path: file:///Users/gnanendhrajoy/Desktop/factory-ai-platform/mlruns/models/m-6c861eaee68f49118884f0a0da873ded/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.11.15
+  sklearn:
+    code: null
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.9.0
+    skops_trusted_types: null
+mlflow_version: 3.14.0
+model_id: m-6c861eaee68f49118884f0a0da873ded
+model_size_bytes: 6714742
+model_uuid: m-6c861eaee68f49118884f0a0da873ded
+prompts: null
+run_id: d35899a4b9ae415ab3702fc3f0b6a665
+utc_time_created: '2026-07-10 09:43:16.388108'

@@ -17,14 +17,12 @@ from typing import Dict
 
 import numpy as np
 import optuna
-
+from lightgbm import LGBMClassifier
 from sklearn.base import clone
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import f1_score
 from sklearn.model_selection import StratifiedKFold
-
-from lightgbm import LGBMClassifier
 from xgboost import XGBClassifier
-from sklearn.ensemble import RandomForestClassifier
 
 from src.tuning.search_spaces import SearchSpaceFactory
 
@@ -100,13 +98,11 @@ class ObjectiveFactory:
             )
 
             scores.append(
-
                 f1_score(
                     y_valid,
                     predictions,
                     zero_division=0,
                 )
-
             )
 
         return float(np.mean(scores))
@@ -122,45 +118,28 @@ class ObjectiveFactory:
         if self.model_name == "random_forest":
 
             return RandomForestClassifier(
-
                 random_state=self.random_state,
-
                 n_jobs=-1,
-
                 **params,
-
             )
 
         if self.model_name == "xgboost":
 
             return XGBClassifier(
-
                 random_state=self.random_state,
-
                 objective="binary:logistic",
-
                 eval_metric="logloss",
-
                 n_jobs=-1,
-
                 **params,
-
             )
 
         if self.model_name == "lightgbm":
 
             return LGBMClassifier(
-
                 random_state=self.random_state,
-
                 n_jobs=-1,
-
                 verbosity=-1,
-
                 **params,
-
             )
 
-        raise ValueError(
-            f"Unknown model : {self.model_name}"
-        )
+        raise ValueError(f"Unknown model : {self.model_name}")

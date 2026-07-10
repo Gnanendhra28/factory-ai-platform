@@ -34,4 +34,3 @@ class FeatureService:
         df = create_features(df)
 
         return df
-    

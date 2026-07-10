@@ -1,0 +1,14 @@
+{
+    "study_name": "lightgbm_optimization",
+    "best_trial": 231,
+    "best_score": 0.8431244833999173,
+    "number_of_trials": 450,
+    "best_parameters": {
+        "n_estimators": 450,
+        "learning_rate": 0.06898430632207031,
+        "num_leaves": 236,
+        "max_depth": -1,
+        "subsample": 0.8681975361034533,
+        "colsample_bytree": 0.7050462411480237
+    }
+}

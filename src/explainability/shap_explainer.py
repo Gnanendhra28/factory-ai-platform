@@ -29,15 +29,14 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import shap
-
-from sklearn.pipeline import Pipeline
+from lightgbm import LGBMClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-
-from lightgbm import LGBMClassifier
+from sklearn.pipeline import Pipeline
 from xgboost import XGBClassifier
 
 from src import pipeline
+
 
 logger = logging.getLogger(__name__)
 
@@ -54,6 +53,7 @@ class SHAPExplainer:
     X:
         Dataset used for computing explanations.
     """
+
     def __init__(
         self,
         pipeline: Pipeline,
@@ -68,19 +68,13 @@ class SHAPExplainer:
 
         if "preprocessor" in self.pipeline.named_steps:
 
-            preprocessor = self.pipeline.named_steps[
-                "preprocessor"
-            ]
+            preprocessor = self.pipeline.named_steps["preprocessor"]
 
             try:
 
-                self.feature_names = list(
-                    preprocessor.get_feature_names_out()
-                )
+                self.feature_names = list(preprocessor.get_feature_names_out())
 
-                logger.info(
-                    "Using transformed feature names from preprocessor."
-                )
+                logger.info("Using transformed feature names from preprocessor.")
 
             except (AttributeError, NotImplementedError):
 
@@ -90,25 +84,21 @@ class SHAPExplainer:
                     "Falling back to original columns."
                 )
 
-                self.feature_names = list(
-                    self.X.columns
-                )
+                self.feature_names = list(self.X.columns)
 
         else:
 
-            self.feature_names = list(
-                self.X.columns
-            )
+            self.feature_names = list(self.X.columns)
 
-    # ---------------------------------------------------------
-    # Cache transformed feature matrix
-    # ---------------------------------------------------------
+        # ---------------------------------------------------------
+        # Cache transformed feature matrix
+        # ---------------------------------------------------------
 
         self.transformed_X = self._transform_features()
 
-    # ---------------------------------------------------------
-    # Create SHAP explainer
-    # ---------------------------------------------------------
+        # ---------------------------------------------------------
+        # Create SHAP explainer
+        # ---------------------------------------------------------
 
         self.explainer = self._create_explainer()
 
@@ -116,6 +106,7 @@ class SHAPExplainer:
             "Initialized SHAPExplainer for %s",
             self.model.__class__.__name__,
         )
+
     # ---------------------------------------------------------
     # Validation
     # ---------------------------------------------------------
@@ -129,14 +120,10 @@ class SHAPExplainer:
             self.pipeline,
             Pipeline,
         ):
-            raise TypeError(
-                "Expected a sklearn Pipeline."
-            )
+            raise TypeError("Expected a sklearn Pipeline.")
 
         if "model" not in self.pipeline.named_steps:
-            raise ValueError(
-                "Pipeline must contain a 'model' step."
-            )
+            raise ValueError("Pipeline must contain a 'model' step.")
 
         model = self.pipeline.named_steps["model"]
 
@@ -151,9 +138,7 @@ class SHAPExplainer:
         Automatically create the appropriate SHAP explainer.
         """
 
-        logger.info(
-            "Selecting SHAP explainer..."
-        )
+        logger.info("Selecting SHAP explainer...")
 
         if isinstance(
             self.model,
@@ -164,9 +149,7 @@ class SHAPExplainer:
             ),
         ):
 
-            logger.info(
-                "Using TreeExplainer."
-            )
+            logger.info("Using TreeExplainer.")
 
             return shap.TreeExplainer(
                 self.model,
@@ -177,19 +160,14 @@ class SHAPExplainer:
             LogisticRegression,
         ):
 
-            logger.info(
-                "Using LinearExplainer."
-            )
+            logger.info("Using LinearExplainer.")
 
             return shap.LinearExplainer(
                 self.model,
                 self.X,
             )
 
-        raise TypeError(
-            "Unsupported model type: "
-            f"{type(self.model).__name__}"
-        )
+        raise TypeError("Unsupported model type: " f"{type(self.model).__name__}")
 
     # ---------------------------------------------------------
     # Properties
@@ -213,9 +191,7 @@ class SHAPExplainer:
         Number of input features.
         """
 
-        return len(
-            self.feature_names
-        )
+        return len(self.feature_names)
 
     @property
     def features(
@@ -226,6 +202,7 @@ class SHAPExplainer:
         """
 
         return self.feature_names
+
     # ---------------------------------------------------------
     # SHAP Value Computation
     # ---------------------------------------------------------
@@ -242,19 +219,13 @@ class SHAPExplainer:
             SHAP values returned by the selected explainer.
         """
 
-        logger.info(
-            "Computing SHAP values..."
-        )
+        logger.info("Computing SHAP values...")
 
         transformed_X = self._transform_features()
 
-        shap_values = self.explainer(
-            transformed_X
-        )
+        shap_values = self.explainer(transformed_X)
 
-        logger.info(
-            "SHAP values computed successfully."
-        )
+        logger.info("SHAP values computed successfully.")
 
         return shap_values
 
@@ -277,15 +248,9 @@ class SHAPExplainer:
 
             return self.X
 
-        logger.info(
-            "Transforming features using pipeline preprocessor."
-        )
+        logger.info("Transforming features using pipeline preprocessor.")
 
-        transformed = self.pipeline.named_steps[
-            "preprocessor"
-        ].transform(
-            self.X
-        )
+        transformed = self.pipeline.named_steps["preprocessor"].transform(self.X)
 
         return transformed
 
@@ -337,21 +302,36 @@ class SHAPExplainer:
         -------
         shap.Explanation
         """
-        return self.shap_values[index]
 
+        explanation = self.shap_values[index]
+
+    # SHAP >= 0.45 returns multi-output explanations
+        if (
+            hasattr(explanation, "values")
+            and explanation.values.ndim == 2
+        ):
+            logger.info(
+                "Selecting positive class explanation for instance %d",
+                index,
+            )
+
+            explanation = explanation[..., 1]
+
+        return explanation
     # ---------------------------------------------------------
     # Expected Value
     # ---------------------------------------------------------
 
     @property
-    def expected_value(
-        self,
-    ) -> Any:
-        """
-        Return SHAP expected value.
-        """
+    def expected_value(self):
 
-        return self.explainer.expected_value
+        value = self.explainer.expected_value
+
+        if hasattr(value, "__len__"):
+
+            return value[1]
+
+        return value
 
     # ---------------------------------------------------------
     # SHAP Values Property
@@ -362,9 +342,7 @@ class SHAPExplainer:
 
         if not hasattr(self, "_cached_shap_values"):
 
-            self._cached_shap_values = (
-                self.compute_shap_values()
-            )
+            self._cached_shap_values = self.compute_shap_values()
 
         return self._cached_shap_values
 
@@ -384,13 +362,8 @@ class SHAPExplainer:
         """
 
         return {
-
             "estimator": self.estimator_name,
-
             "number_of_features": self.number_of_features,
-
             "feature_names": self.feature_names,
-
             "explainer": self.explainer.__class__.__name__,
-
         }

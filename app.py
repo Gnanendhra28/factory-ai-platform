@@ -21,6 +21,7 @@ import uvicorn
 
 from src.serving.api import app
 
+
 logger = logging.getLogger(__name__)
 
 

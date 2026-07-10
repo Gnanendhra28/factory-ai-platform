@@ -76,9 +76,7 @@ class SamplingStrategyFactory:
                 description="Random Under Sampling",
             )
 
-        raise ValueError(
-            f"Unknown Sampling Strategy : {strategy}"
-        )
+        raise ValueError(f"Unknown Sampling Strategy : {strategy}")
 
     @staticmethod
     def available():

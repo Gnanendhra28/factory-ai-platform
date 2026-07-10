@@ -26,6 +26,7 @@ from src.config.settings import MODELS_DIR
 from src.serving.postprocess import Postprocessor
 from src.serving.preprocess import Preprocessor
 
+
 logger = logging.getLogger(__name__)
 
 
@@ -51,9 +52,7 @@ class PredictionService:
         """
 
         self.model_path = (
-            model_path
-            if model_path is not None
-            else MODELS_DIR / "best_model.pkl"
+            model_path if model_path is not None else MODELS_DIR / "best_model.pkl"
         )
 
         self.model = None
@@ -80,9 +79,7 @@ class PredictionService:
         logger.info("Loading model from %s", self.model_path)
 
         if not self.model_path.exists():
-            raise FileNotFoundError(
-                f"Model not found: {self.model_path}"
-            )
+            raise FileNotFoundError(f"Model not found: {self.model_path}")
 
         self.model = joblib.load(self.model_path)
 
@@ -119,9 +116,7 @@ class PredictionService:
         """
 
         if self.model is None:
-            logger.info(
-                "Model not loaded. Loading automatically..."
-            )
+            logger.info("Model not loaded. Loading automatically...")
             self.load_model()
 
         logger.info("Starting inference request.")

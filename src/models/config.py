@@ -8,7 +8,7 @@ DROP_COLUMNS = [
     "HDF",
     "PWF",
     "OSF",
-    "RNF"
+    "RNF",
 ]
 
 TEST_SIZE = 0.20

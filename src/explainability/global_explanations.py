@@ -16,9 +16,10 @@ This module intentionally does not compute SHAP values.
 
 from __future__ import annotations
 
+import copy
 import logging
 from pathlib import Path
-
+import numpy as np
 import matplotlib.pyplot as plt
 import shap
 
@@ -26,6 +27,7 @@ from .feature_importance import (
     FeatureImportanceAnalyzer,
 )
 from .shap_explainer import SHAPExplainer
+
 
 logger = logging.getLogger(__name__)
 
@@ -64,22 +66,45 @@ class GlobalExplanationGenerator:
             exist_ok=True,
         )
 
-        logger.info(
-            "GlobalExplanationGenerator initialized."
-        )
+        logger.info("GlobalExplanationGenerator initialized.")
 
     # ---------------------------------------------------------
     # Internal Helper
     # ---------------------------------------------------------
 
+    import copy
+    import numpy as np
+
     def _shap_values(
         self,
     ):
         """
-        Return SHAP values.
+        Return SHAP values compatible with SHAP plotting.
         """
 
-        return self.explainer.shap_values
+        explanation = copy.deepcopy(
+            self.explainer.shap_values
+        )
+
+        if (
+            hasattr(explanation, "values")
+            and isinstance(explanation.values, np.ndarray)
+            and explanation.values.ndim == 3
+        ):
+            logger.info(
+                "Converting 3D SHAP values to 2D for visualization."
+            )
+            explanation.values = explanation.values[:, :, 1]
+            if (
+                hasattr(explanation, "base_values")
+                and isinstance(explanation.base_values, np.ndarray)
+                and explanation.base_values.ndim == 2
+            ):
+                explanation.base_values = (
+                    explanation.base_values[:, 1]
+                )
+
+        return explanation
 
     # ---------------------------------------------------------
     # Summary Plot
@@ -94,9 +119,7 @@ class GlobalExplanationGenerator:
         Generate SHAP summary plot.
         """
 
-        logger.info(
-            "Generating SHAP summary plot..."
-        )
+        logger.info("Generating SHAP summary plot...")
 
         plt.figure(figsize=(12, 8))
 
@@ -133,22 +156,16 @@ class GlobalExplanationGenerator:
         matplotlib.figure.Figure
         """
 
-        logger.info(
-            "Generating SHAP bar plot..."
-        )
+        logger.info("Generating SHAP bar plot...")
 
         plt.figure(
             figsize=(12, 8),
         )
 
         shap.plots.bar(
-
             self._shap_values(),
-
             max_display=max_display,
-
             show=show,
-
         )
 
         figure = plt.gcf()
@@ -180,28 +197,23 @@ class GlobalExplanationGenerator:
         matplotlib.figure.Figure
         """
 
-        logger.info(
-            "Generating SHAP beeswarm plot..."
-        )
+        logger.info("Generating SHAP beeswarm plot...")
 
         plt.figure(
             figsize=(12, 8),
         )
 
         shap.plots.beeswarm(
-
             self._shap_values(),
-
             max_display=max_display,
-
             show=show,
-
         )
 
         figure = plt.gcf()
 
         return figure
         # ---------------------------------------------------------
+
     # Dependence Plot
     # ---------------------------------------------------------
 
@@ -266,10 +278,7 @@ class GlobalExplanationGenerator:
             show=False,
         )
 
-        output_path = (
-            self.output_dir /
-            filename
-        )
+        output_path = self.output_dir / filename
 
         figure.savefig(
             output_path,
@@ -298,10 +307,7 @@ class GlobalExplanationGenerator:
             show=False,
         )
 
-        output_path = (
-            self.output_dir /
-            filename
-        )
+        output_path = self.output_dir / filename
 
         figure.savefig(
             output_path,
@@ -330,10 +336,7 @@ class GlobalExplanationGenerator:
             show=False,
         )
 
-        output_path = (
-            self.output_dir /
-            filename
-        )
+        output_path = self.output_dir / filename
 
         figure.savefig(
             output_path,
@@ -365,10 +368,7 @@ class GlobalExplanationGenerator:
             show=False,
         )
 
-        output_path = (
-            self.output_dir /
-            f"dependence_{feature}.png"
-        )
+        output_path = self.output_dir / f"dependence_{feature}.png"
 
         figure.savefig(
             output_path,
@@ -398,26 +398,15 @@ class GlobalExplanationGenerator:
         dict[str, Path]
         """
 
-        logger.info(
-            "Generating all global explanations..."
-        )
+        logger.info("Generating all global explanations...")
 
         outputs = {
-
-            "summary_plot":
-                self.save_summary_plot(),
-
-            "bar_plot":
-                self.save_bar_plot(),
-
-            "beeswarm_plot":
-                self.save_beeswarm_plot(),
-
+            "summary_plot": self.save_summary_plot(),
+            "bar_plot": self.save_bar_plot(),
+            "beeswarm_plot": self.save_beeswarm_plot(),
         }
 
-        logger.info(
-            "Finished generating global explanations."
-        )
+        logger.info("Finished generating global explanations.")
 
         return outputs
 
@@ -436,33 +425,16 @@ class GlobalExplanationGenerator:
         dict
         """
 
-        importance = (
-            self.feature_importance.compute_importance()
-        )
+        importance = self.feature_importance.compute_importance()
 
         return {
-
-            "number_of_features":
-                len(importance),
-
-            "top_feature":
-                importance.iloc[0]["feature"],
-
-            "top_importance":
-                float(
-                    importance.iloc[0]["importance"]
-                ),
-
+            "number_of_features": len(importance),
+            "top_feature": importance.iloc[0]["feature"],
+            "top_importance": float(importance.iloc[0]["importance"]),
             "plots": [
-
                 "summary_plot",
-
                 "bar_plot",
-
                 "beeswarm_plot",
-
                 "dependence_plot",
-
             ],
-
         }

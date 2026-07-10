@@ -22,6 +22,7 @@ import pandas as pd
 
 from .shap_explainer import SHAPExplainer
 
+
 logger = logging.getLogger(__name__)
 
 
@@ -53,9 +54,7 @@ class FeatureImportanceAnalyzer:
             exist_ok=True,
         )
 
-        logger.info(
-            "FeatureImportanceAnalyzer initialized."
-        )
+        logger.info("FeatureImportanceAnalyzer initialized.")
 
     # ---------------------------------------------------------
     # SHAP Values
@@ -72,9 +71,7 @@ class FeatureImportanceAnalyzer:
         np.ndarray
         """
 
-        logger.info(
-            "Extracting SHAP values..."
-        )
+        logger.info("Extracting SHAP values...")
 
         shap_values = self.explainer.shap_values
 
@@ -95,10 +92,7 @@ class FeatureImportanceAnalyzer:
         # (samples, features, classes)
         if values.ndim == 3:
 
-            logger.info(
-                "Detected 3D SHAP values. "
-                "Averaging across classes."
-            )
+            logger.info("Detected 3D SHAP values. " "Averaging across classes.")
 
             values = np.mean(
                 values,
@@ -124,15 +118,11 @@ class FeatureImportanceAnalyzer:
         pd.DataFrame
         """
 
-        logger.info(
-            "Computing feature importance..."
-        )
+        logger.info("Computing feature importance...")
 
         shap_matrix = self._extract_shap_matrix()
 
-        importance = np.abs(
-            shap_matrix
-        ).mean(
+        importance = np.abs(shap_matrix).mean(
             axis=0,
         )
 
@@ -150,9 +140,7 @@ class FeatureImportanceAnalyzer:
             drop=True,
         )
 
-        dataframe["rank"] = (
-            dataframe.index + 1
-        )
+        dataframe["rank"] = dataframe.index + 1
 
         logger.info(
             "Computed importance for %d features.",
@@ -160,6 +148,7 @@ class FeatureImportanceAnalyzer:
         )
 
         return dataframe
+
     # ---------------------------------------------------------
     # Top Features
     # ---------------------------------------------------------
@@ -240,49 +229,15 @@ class FeatureImportanceAnalyzer:
         dataframe = self.compute_importance()
 
         return {
-
             "number_of_features": len(
                 dataframe,
             ),
-
-            "most_important_feature":
-                dataframe.iloc[0][
-                    "feature"
-                ],
-
-            "highest_importance":
-                float(
-                    dataframe.iloc[0][
-                        "importance"
-                    ]
-                ),
-
-            "least_important_feature":
-                dataframe.iloc[-1][
-                    "feature"
-                ],
-
-            "lowest_importance":
-                float(
-                    dataframe.iloc[-1][
-                        "importance"
-                    ]
-                ),
-
-            "mean_importance":
-                float(
-                    dataframe[
-                        "importance"
-                    ].mean()
-                ),
-
-            "median_importance":
-                float(
-                    dataframe[
-                        "importance"
-                    ].median()
-                ),
-
+            "most_important_feature": dataframe.iloc[0]["feature"],
+            "highest_importance": float(dataframe.iloc[0]["importance"]),
+            "least_important_feature": dataframe.iloc[-1]["feature"],
+            "lowest_importance": float(dataframe.iloc[-1]["importance"]),
+            "mean_importance": float(dataframe["importance"].mean()),
+            "median_importance": float(dataframe["importance"].median()),
         }
 
     # ---------------------------------------------------------
@@ -315,9 +270,7 @@ class FeatureImportanceAnalyzer:
         list[str]
         """
 
-        return self.dataframe[
-            "feature"
-        ].tolist()
+        return self.dataframe["feature"].tolist()
 
     @property
     def importance_scores(
@@ -331,6 +284,4 @@ class FeatureImportanceAnalyzer:
         list[float]
         """
 
-        return self.dataframe[
-            "importance"
-        ].tolist()
+        return self.dataframe["importance"].tolist()

@@ -6,12 +6,13 @@ including global and local explanations, feature importance,
 report generation, and an end-to-end explainability pipeline.
 """
 
-from .shap_explainer import SHAPExplainer
 from .feature_importance import FeatureImportanceAnalyzer
 from .global_explanations import GlobalExplanationGenerator
 from .local_explanations import LocalExplanationGenerator
 from .reports import ExplainabilityReportGenerator
+from .shap_explainer import SHAPExplainer
 from .xai_pipeline import ExplainabilityPipeline
+
 
 __all__ = [
     "SHAPExplainer",

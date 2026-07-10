@@ -1,0 +1,144 @@
+name: SmartFactory AI - Docker Build
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+  docker-build:
+    name: Docker Image Build
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 45
+
+    steps:
+      # -------------------------------------------------------
+      # Checkout Repository
+      # -------------------------------------------------------
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # -------------------------------------------------------
+      # Setup Docker Buildx
+      # -------------------------------------------------------
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # -------------------------------------------------------
+      # Build Docker Image
+      # -------------------------------------------------------
+
+      - name: Build Docker Image
+
+        uses: docker/build-push-action@v6
+
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
+          load: true
+          tags: |
+            smartfactory-ai-platform:latest
+
+      # -------------------------------------------------------
+      # Verify Image Exists
+      # -------------------------------------------------------
+
+      - name: List Docker Images
+
+        run: |
+
+          docker images
+
+      # -------------------------------------------------------
+      # Verify Container Starts
+      # -------------------------------------------------------
+
+      - name: Run Container
+
+        run: |
+
+          docker run \
+            -d \
+            --name smartfactory-api \
+            -p 8000:8000 \
+            smartfactory-ai-platform:latest
+
+      # -------------------------------------------------------
+      # Wait for Startup
+      # -------------------------------------------------------
+
+      - name: Wait for API
+
+        run: |
+
+          sleep 20
+
+      # -------------------------------------------------------
+      # Check Running Containers
+      # -------------------------------------------------------
+
+      - name: Docker PS
+
+        run: |
+
+          docker ps -a
+
+      # -------------------------------------------------------
+      # Print Container Logs
+      # -------------------------------------------------------
+
+      - name: Container Logs
+
+        run: |
+
+          docker logs smartfactory-api
+
+      # -------------------------------------------------------
+      # Health Endpoint
+      # -------------------------------------------------------
+
+      - name: Health Check
+
+        run: |
+
+          curl --retry 5 \
+               --retry-delay 5 \
+               --retry-connrefused \
+               http://localhost:8000/health
+
+      # -------------------------------------------------------
+      # Cleanup
+      # -------------------------------------------------------
+
+      - name: Stop Container
+
+        if: always()
+
+        run: |
+
+          docker stop smartfactory-api || true
+
+          docker rm smartfactory-api || true
+
+      # -------------------------------------------------------
+      # Success
+      # -------------------------------------------------------
+
+      - name: Docker Build Completed
+
+        run: |
+
+          echo "======================================"
+          echo "Docker build completed successfully."
+          echo "======================================"

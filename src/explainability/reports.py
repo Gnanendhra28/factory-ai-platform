@@ -32,6 +32,7 @@ from .local_explanations import (
     LocalExplanationGenerator,
 )
 
+
 logger = logging.getLogger(__name__)
 
 
@@ -62,17 +63,11 @@ class ExplainabilityReportGenerator:
         output_dir: Path,
     ) -> None:
 
-        self.feature_importance = (
-            feature_importance
-        )
+        self.feature_importance = feature_importance
 
-        self.global_explanations = (
-            global_explanations
-        )
+        self.global_explanations = global_explanations
 
-        self.local_explanations = (
-            local_explanations
-        )
+        self.local_explanations = local_explanations
 
         self.output_dir = output_dir
 
@@ -81,9 +76,7 @@ class ExplainabilityReportGenerator:
             exist_ok=True,
         )
 
-        logger.info(
-            "ExplainabilityReportGenerator initialized."
-        )
+        logger.info("ExplainabilityReportGenerator initialized.")
 
     # ---------------------------------------------------------
     # Public API
@@ -97,17 +90,11 @@ class ExplainabilityReportGenerator:
         Generate all explainability reports.
         """
 
-        logger.info(
-            "=" * 70
-        )
+        logger.info("=" * 70)
 
-        logger.info(
-            "Generating Explainability Reports"
-        )
+        logger.info("Generating Explainability Reports")
 
-        logger.info(
-            "=" * 70
-        )
+        logger.info("=" * 70)
 
         self._generate_feature_importance()
 
@@ -121,9 +108,7 @@ class ExplainabilityReportGenerator:
 
         self._generate_html_dashboard()
 
-        logger.info(
-            "Explainability reports generated successfully."
-        )
+        logger.info("Explainability reports generated successfully.")
 
     # ---------------------------------------------------------
     # Feature Importance
@@ -136,9 +121,7 @@ class ExplainabilityReportGenerator:
         Export feature importance.
         """
 
-        logger.info(
-            "Saving feature importance..."
-        )
+        logger.info("Saving feature importance...")
 
         self.feature_importance.save_csv()
 
@@ -153,9 +136,7 @@ class ExplainabilityReportGenerator:
         Generate global explainability plots.
         """
 
-        logger.info(
-            "Generating global reports..."
-        )
+        logger.info("Generating global reports...")
 
         self.global_explanations.generate_all()
 
@@ -171,13 +152,12 @@ class ExplainabilityReportGenerator:
         Generate local explanation plots.
         """
 
-        logger.info(
-            "Generating local reports..."
-        )
+        logger.info("Generating local reports...")
 
         self.local_explanations.generate_all(
             sample_index,
         )
+
     # ---------------------------------------------------------
     # Summary
     # ---------------------------------------------------------
@@ -189,44 +169,24 @@ class ExplainabilityReportGenerator:
         Save explainability summary.
         """
 
-        logger.info(
-            "Saving explainability summary..."
-        )
+        logger.info("Saving explainability summary...")
 
         summary = {
-
-            "feature_importance":
-                self.feature_importance.summary(),
-
-            "global_explanations":
-                self.global_explanations.summary(),
-
+            "feature_importance": self.feature_importance.summary(),
+            "global_explanations": self.global_explanations.summary(),
             "generated_reports": [
-
                 "feature_importance.csv",
-
                 "summary_plot.png",
-
                 "bar_plot.png",
-
                 "beeswarm_plot.png",
-
                 "waterfall_0.png",
-
                 "decision_0.png",
-
                 "force_0.html",
-
                 "explainability_report.html",
-
             ],
-
         }
 
-        output_path = (
-            self.output_dir /
-            "explainability_summary.json"
-        )
+        output_path = self.output_dir / "explainability_summary.json"
 
         with open(
             output_path,
@@ -258,9 +218,7 @@ class ExplainabilityReportGenerator:
         all generated explainability artifacts.
         """
 
-        logger.info(
-            "Generating HTML dashboard..."
-        )
+        logger.info("Generating HTML dashboard...")
 
         html = f"""
 <!DOCTYPE html>
@@ -371,10 +329,7 @@ SmartFactory AI Explainability Pipeline.
 </html>
 """
 
-        output_path = (
-            self.output_dir /
-            "explainability_report.html"
-        )
+        output_path = self.output_dir / "explainability_report.html"
 
         output_path.write_text(
             html,

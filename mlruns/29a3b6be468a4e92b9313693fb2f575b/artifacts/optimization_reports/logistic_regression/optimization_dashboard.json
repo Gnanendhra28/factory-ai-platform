@@ -1,0 +1,11 @@
+{
+    "study_name": "logistic_regression_optimization",
+    "best_trial": 170,
+    "best_score": 0.38162821094708965,
+    "number_of_trials": 450,
+    "best_parameters": {
+        "C": 5.075116512317612,
+        "solver": "lbfgs",
+        "max_iter": 750
+    }
+}

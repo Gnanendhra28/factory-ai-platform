@@ -1,0 +1,358 @@
+
+    <!doctype html>
+    <html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>SmartFactory AI - Training Report</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                margin: 0;
+                padding: 32px;
+                background: #f7f7f7;
+                color: #111;
+            }
+            .container {
+                max-width: 1200px;
+                margin: 0 auto;
+                background: #fff;
+                padding: 28px;
+                border-radius: 16px;
+                box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            }
+            h1, h2, h3 {
+                margin-top: 0;
+            }
+            .badge {
+                display: inline-block;
+                padding: 8px 14px;
+                border-radius: 999px;
+                background: #111827;
+                color: white;
+                font-weight: 600;
+                margin-bottom: 16px;
+            }
+            .table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 24px;
+            }
+            .table th, .table td {
+                border: 1px solid #e5e7eb;
+                padding: 10px;
+                text-align: left;
+            }
+            .table th {
+                background: #f3f4f6;
+            }
+            code {
+                background: #f3f4f6;
+                padding: 2px 6px;
+                border-radius: 6px;
+            }
+            section {
+                margin-bottom: 32px;
+            }
+            img {
+                border: 1px solid #e5e7eb;
+                border-radius: 12px;
+                padding: 8px;
+                background: white;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="badge">SmartFactory AI • Sprint 5.2 • Cross-Validation</div>
+            <h1>Training Report</h1>
+            <section>
+                <h2>Best Model</h2>
+                <p><strong>xgboost</strong></p>
+            </section>
+
+            <section>
+                <h2>Model Comparison Summary</h2>
+                <table class="dataframe table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>model_name</th>
+      <th>mean_accuracy</th>
+      <th>std_accuracy</th>
+      <th>mean_precision</th>
+      <th>std_precision</th>
+      <th>mean_recall</th>
+      <th>std_recall</th>
+      <th>mean_f1</th>
+      <th>std_f1</th>
+      <th>mean_roc_auc</th>
+      <th>std_roc_auc</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>xgboost</td>
+      <td>0.9991</td>
+      <td>0.0002</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.973442</td>
+      <td>0.005929</td>
+      <td>0.986533</td>
+      <td>0.003031</td>
+      <td>0.991698</td>
+      <td>0.004676</td>
+    </tr>
+    <tr>
+      <td>lightgbm</td>
+      <td>0.9991</td>
+      <td>0.0002</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.973442</td>
+      <td>0.005929</td>
+      <td>0.986533</td>
+      <td>0.003031</td>
+      <td>0.990914</td>
+      <td>0.002739</td>
+    </tr>
+    <tr>
+      <td>random_forest</td>
+      <td>0.9991</td>
+      <td>0.0002</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.973442</td>
+      <td>0.005929</td>
+      <td>0.986533</td>
+      <td>0.003031</td>
+      <td>0.986836</td>
+      <td>0.003736</td>
+    </tr>
+    <tr>
+      <td>logistic_regression</td>
+      <td>0.9991</td>
+      <td>0.0002</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.973442</td>
+      <td>0.005929</td>
+      <td>0.986533</td>
+      <td>0.003031</td>
+      <td>0.981646</td>
+      <td>0.003999</td>
+    </tr>
+  </tbody>
+</table>
+            </section>
+
+            <section>
+                <h2>Fold-Level Results</h2>
+                <table class="dataframe table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>model_name</th>
+      <th>fold</th>
+      <th>accuracy</th>
+      <th>precision</th>
+      <th>recall</th>
+      <th>f1</th>
+      <th>roc_auc</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>logistic_regression</td>
+      <td>1</td>
+      <td>0.9990</td>
+      <td>1.0</td>
+      <td>0.970149</td>
+      <td>0.984848</td>
+      <td>0.981523</td>
+    </tr>
+    <tr>
+      <td>logistic_regression</td>
+      <td>2</td>
+      <td>0.9990</td>
+      <td>1.0</td>
+      <td>0.970588</td>
+      <td>0.985075</td>
+      <td>0.984533</td>
+    </tr>
+    <tr>
+      <td>logistic_regression</td>
+      <td>3</td>
+      <td>0.9990</td>
+      <td>1.0</td>
+      <td>0.970588</td>
+      <td>0.985075</td>
+      <td>0.977386</td>
+    </tr>
+    <tr>
+      <td>logistic_regression</td>
+      <td>4</td>
+      <td>0.9990</td>
+      <td>1.0</td>
+      <td>0.970588</td>
+      <td>0.985075</td>
+      <td>0.977279</td>
+    </tr>
+    <tr>
+      <td>logistic_regression</td>
+      <td>5</td>
+      <td>0.9995</td>
+      <td>1.0</td>
+      <td>0.985294</td>
+      <td>0.992593</td>
+      <td>0.987509</td>
+    </tr>
+    <tr>
+      <td>random_forest</td>
+      <td>1</td>
+      <td>0.9990</td>
+      <td>1.0</td>
+      <td>0.970149</td>
+      <td>0.984848</td>
+      <td>0.982179</td>
+    </tr>
+    <tr>
+      <td>random_forest</td>
+      <td>2</td>
+      <td>0.9990</td>
+      <td>1.0</td>
+      <td>0.970588</td>
+      <td>0.985075</td>
+      <td>0.989070</td>
+    </tr>
+    <tr>
+      <td>random_forest</td>
+      <td>3</td>
+      <td>0.9990</td>
+      <td>1.0</td>
+      <td>0.970588</td>
+      <td>0.985075</td>
+      <td>0.989115</td>
+    </tr>
+    <tr>
+      <td>random_forest</td>
+      <td>4</td>
+      <td>0.9990</td>
+      <td>1.0</td>
+      <td>0.970588</td>
+      <td>0.985075</td>
+      <td>0.982554</td>
+    </tr>
+    <tr>
+      <td>random_forest</td>
+      <td>5</td>
+      <td>0.9995</td>
+      <td>1.0</td>
+      <td>0.985294</td>
+      <td>0.992593</td>
+      <td>0.991262</td>
+    </tr>
+    <tr>
+      <td>xgboost</td>
+      <td>1</td>
+      <td>0.9990</td>
+      <td>1.0</td>
+      <td>0.970149</td>
+      <td>0.984848</td>
+      <td>0.992889</td>
+    </tr>
+    <tr>
+      <td>xgboost</td>
+      <td>2</td>
+      <td>0.9990</td>
+      <td>1.0</td>
+      <td>0.970588</td>
+      <td>0.985075</td>
+      <td>0.996879</td>
+    </tr>
+    <tr>
+      <td>xgboost</td>
+      <td>3</td>
+      <td>0.9990</td>
+      <td>1.0</td>
+      <td>0.970588</td>
+      <td>0.985075</td>
+      <td>0.989922</td>
+    </tr>
+    <tr>
+      <td>xgboost</td>
+      <td>4</td>
+      <td>0.9990</td>
+      <td>1.0</td>
+      <td>0.970588</td>
+      <td>0.985075</td>
+      <td>0.983597</td>
+    </tr>
+    <tr>
+      <td>xgboost</td>
+      <td>5</td>
+      <td>0.9995</td>
+      <td>1.0</td>
+      <td>0.985294</td>
+      <td>0.992593</td>
+      <td>0.995205</td>
+    </tr>
+    <tr>
+      <td>lightgbm</td>
+      <td>1</td>
+      <td>0.9990</td>
+      <td>1.0</td>
+      <td>0.970149</td>
+      <td>0.984848</td>
+      <td>0.986441</td>
+    </tr>
+    <tr>
+      <td>lightgbm</td>
+      <td>2</td>
+      <td>0.9990</td>
+      <td>1.0</td>
+      <td>0.970588</td>
+      <td>0.985075</td>
+      <td>0.994603</td>
+    </tr>
+    <tr>
+      <td>lightgbm</td>
+      <td>3</td>
+      <td>0.9990</td>
+      <td>1.0</td>
+      <td>0.970588</td>
+      <td>0.985075</td>
+      <td>0.990554</td>
+    </tr>
+    <tr>
+      <td>lightgbm</td>
+      <td>4</td>
+      <td>0.9990</td>
+      <td>1.0</td>
+      <td>0.970588</td>
+      <td>0.985075</td>
+      <td>0.990242</td>
+    </tr>
+    <tr>
+      <td>lightgbm</td>
+      <td>5</td>
+      <td>0.9995</td>
+      <td>1.0</td>
+      <td>0.985294</td>
+      <td>0.992593</td>
+      <td>0.992731</td>
+    </tr>
+  </tbody>
+</table>
+            </section>
+
+            
+        <section>
+            <h2>Feature Importance</h2>
+            <p>Generated artifact: <code>reports/feature_importance.png</code></p>
+            <img src="feature_importance.png" alt="Feature Importance" style="max-width: 100%; height: auto;">
+        </section>
+        
+        </div>
+    </body>
+    </html>
+    

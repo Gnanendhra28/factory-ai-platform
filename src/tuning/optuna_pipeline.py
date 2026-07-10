@@ -33,6 +33,7 @@ from src.config.settings import (
 from .reports import OptunaReportGenerator
 from .tuner import OptunaTuner
 
+
 logger = logging.getLogger(__name__)
 
 
@@ -105,9 +106,7 @@ class OptunaPipeline:
             raise ValueError("Training labels are empty.")
 
         if len(self.X) != len(self.y):
-            raise ValueError(
-                "X and y must contain the same number of samples."
-            )
+            raise ValueError("X and y must contain the same number of samples.")
 
     # ---------------------------------------------------------
     # Directory Helpers
@@ -138,10 +137,7 @@ class OptunaPipeline:
         Optimized model output path.
         """
 
-        return (
-            self.model_dir
-            / f"{self.model_name}_optimized.pkl"
-        )
+        return self.model_dir / f"{self.model_name}_optimized.pkl"
 
     @property
     def report_output_directory(self) -> Path:
@@ -170,7 +166,7 @@ class OptunaPipeline:
         4. Generate reports.
         5. Return optimization artifacts.
         """
-                
+
         self._create_directories()
 
         logger.info(
@@ -224,21 +220,13 @@ class OptunaPipeline:
             )
 
             return {
-
                 "study": study,
-
                 "pipeline": optimized_pipeline,
-
                 "best_trial": study.best_trial,
-
                 "best_score": study.best_value,
-
                 "best_parameters": study.best_trial.params,
-
                 "model_path": self.model_output_path,
-
                 "report_directory": self.report_output_directory,
-
             }
 
         except Exception:

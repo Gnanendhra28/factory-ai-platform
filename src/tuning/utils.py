@@ -29,6 +29,7 @@ import pandas as pd
 # Directory Utilities
 # ==========================================================
 
+
 def ensure_directory(directory: Path) -> Path:
     """
     Create a directory if it does not already exist.
@@ -55,6 +56,7 @@ def ensure_directory(directory: Path) -> Path:
 # ==========================================================
 # JSON Utilities
 # ==========================================================
+
 
 def save_json(
     data: dict[str, Any],
@@ -119,6 +121,7 @@ def load_json(
 # DataFrame Utilities
 # ==========================================================
 
+
 def save_dataframe(
     dataframe: pd.DataFrame,
     output_path: Path,
@@ -147,6 +150,7 @@ def save_dataframe(
 # ==========================================================
 # Parameter Utilities
 # ==========================================================
+
 
 def clean_parameter_names(
     parameters: dict[str, Any],
@@ -177,7 +181,7 @@ def clean_parameter_names(
 
             if cleaned_key.startswith(prefix):
 
-                cleaned_key = cleaned_key[len(prefix):]
+                cleaned_key = cleaned_key[len(prefix) :]
 
                 break
 
@@ -189,6 +193,7 @@ def clean_parameter_names(
 # ==========================================================
 # Time Utilities
 # ==========================================================
+
 
 def current_timestamp() -> str:
     """
@@ -203,14 +208,13 @@ def current_timestamp() -> str:
     20260709_143015
     """
 
-    return datetime.now().strftime(
-        "%Y%m%d_%H%M%S"
-    )
+    return datetime.now().strftime("%Y%m%d_%H%M%S")
 
 
 # ==========================================================
 # Study Utilities
 # ==========================================================
+
 
 def study_summary(
     study,
@@ -228,25 +232,18 @@ def study_summary(
     """
 
     return {
-
         "study_name": study.study_name,
-
         "direction": str(
             study.direction,
         ),
-
         "n_trials": len(
             study.trials,
         ),
-
         "best_trial": study.best_trial.number,
-
         "best_value": float(
             study.best_value,
         ),
-
         "best_parameters": clean_parameter_names(
             study.best_trial.params,
         ),
-
     }

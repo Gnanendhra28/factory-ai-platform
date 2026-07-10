@@ -7,20 +7,19 @@ from typing import Dict, List
 
 import numpy as np
 import pandas as pd
-
 from sklearn.base import clone
 from sklearn.metrics import (
     accuracy_score,
     balanced_accuracy_score,
+    f1_score,
     precision_score,
     recall_score,
-    f1_score,
     roc_auc_score,
 )
 from sklearn.model_selection import StratifiedKFold
 
-from .trainer import ImbalanceTrainer
 from .strategy import SamplingStrategy
+from .trainer import ImbalanceTrainer
 
 
 @dataclass
@@ -101,9 +100,7 @@ class ImbalanceEvaluator:
 
                 experiments.append(result)
 
-        return pd.DataFrame(
-            [vars(exp) for exp in experiments]
-        )
+        return pd.DataFrame([vars(exp) for exp in experiments])
 
     def _evaluate_single_strategy(
         self,
@@ -143,9 +140,7 @@ class ImbalanceEvaluator:
 
             probabilities = model.predict_proba(X_test)[:, 1]
 
-            accuracy_scores.append(
-                accuracy_score(y_test, predictions)
-            )
+            accuracy_scores.append(accuracy_score(y_test, predictions))
 
             balanced_scores.append(
                 balanced_accuracy_score(
@@ -186,54 +181,18 @@ class ImbalanceEvaluator:
             )
 
         return ExperimentResult(
-
             model_name=model_name,
-
             strategy=strategy.value,
-
             mean_accuracy=np.mean(accuracy_scores),
-
-            mean_balanced_accuracy=np.mean(
-                balanced_scores
-            ),
-
-            mean_precision=np.mean(
-                precision_scores
-            ),
-
-            mean_recall=np.mean(
-                recall_scores
-            ),
-
-            mean_f1=np.mean(
-                f1_scores
-            ),
-
-            mean_roc_auc=np.mean(
-                roc_scores
-            ),
-
-            std_accuracy=np.std(
-                accuracy_scores
-            ),
-
-            std_balanced_accuracy=np.std(
-                balanced_scores
-            ),
-
-            std_precision=np.std(
-                precision_scores
-            ),
-
-            std_recall=np.std(
-                recall_scores
-            ),
-
-            std_f1=np.std(
-                f1_scores
-            ),
-
-            std_roc_auc=np.std(
-                roc_scores
-            ),
+            mean_balanced_accuracy=np.mean(balanced_scores),
+            mean_precision=np.mean(precision_scores),
+            mean_recall=np.mean(recall_scores),
+            mean_f1=np.mean(f1_scores),
+            mean_roc_auc=np.mean(roc_scores),
+            std_accuracy=np.std(accuracy_scores),
+            std_balanced_accuracy=np.std(balanced_scores),
+            std_precision=np.std(precision_scores),
+            std_recall=np.std(recall_scores),
+            std_f1=np.std(f1_scores),
+            std_roc_auc=np.std(roc_scores),
         )

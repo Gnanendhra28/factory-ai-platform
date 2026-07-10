@@ -1,0 +1,32 @@
+{
+    "feature_importance": {
+        "highest_importance": 3.4978408939499415e-17,
+        "least_important_feature": "categorical__Type_M",
+        "lowest_importance": 1.4141048969778433e-18,
+        "mean_importance": 1.920178667737876e-17,
+        "median_importance": 2.0461591439485758e-17,
+        "most_important_feature": "numeric__Rotational speed [rpm]",
+        "number_of_features": 13
+    },
+    "generated_reports": [
+        "feature_importance.csv",
+        "summary_plot.png",
+        "bar_plot.png",
+        "beeswarm_plot.png",
+        "waterfall_0.png",
+        "decision_0.png",
+        "force_0.html",
+        "explainability_report.html"
+    ],
+    "global_explanations": {
+        "number_of_features": 13,
+        "plots": [
+            "summary_plot",
+            "bar_plot",
+            "beeswarm_plot",
+            "dependence_plot"
+        ],
+        "top_feature": "numeric__Rotational speed [rpm]",
+        "top_importance": 3.4978408939499415e-17
+    }
+}

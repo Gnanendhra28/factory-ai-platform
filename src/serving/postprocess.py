@@ -18,6 +18,7 @@ from typing import Any, Dict
 
 import numpy as np
 
+
 logger = logging.getLogger(__name__)
 
 
@@ -69,9 +70,7 @@ class Postprocessor:
         probability_failure = float(probabilities[0][1])
 
         prediction_label = (
-            self.FAILURE_LABEL
-            if predicted_class == 1
-            else self.NO_FAILURE_LABEL
+            self.FAILURE_LABEL if predicted_class == 1 else self.NO_FAILURE_LABEL
         )
 
         response = {
@@ -88,8 +87,6 @@ class Postprocessor:
             "model_name": model_name,
         }
 
-        logger.info(
-            "Prediction postprocessing completed successfully."
-        )
+        logger.info("Prediction postprocessing completed successfully.")
 
         return response

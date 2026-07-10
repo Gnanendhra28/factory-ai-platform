@@ -23,7 +23,6 @@ from typing import Any
 
 import optuna
 import pandas as pd
-
 from optuna.visualization import (
     plot_contour,
     plot_optimization_history,
@@ -31,6 +30,7 @@ from optuna.visualization import (
     plot_param_importances,
     plot_slice,
 )
+
 
 logger = logging.getLogger(__name__)
 
@@ -91,9 +91,7 @@ class OptunaReportGenerator:
 
         self.save_statistics()
 
-        logger.info(
-            "Finished generating reports."
-        )
+        logger.info("Finished generating reports.")
 
     # ---------------------------------------------------------
     # HTML Reports
@@ -104,45 +102,22 @@ class OptunaReportGenerator:
         Generate all interactive HTML reports.
         """
 
-        logger.info(
-            "Generating HTML reports..."
-        )
+        logger.info("Generating HTML reports...")
 
         plots = {
-
-            "optimization_history.html":
-                plot_optimization_history(
-                    self.study
-                ),
-
-            "parameter_importance.html":
-                plot_param_importances(
-                    self.study
-                ),
-
-            "slice.html":
-                plot_slice(
-                    self.study
-                ),
-
-            "parallel_coordinate.html":
-                plot_parallel_coordinate(
-                    self.study
-                ),
-
+            "optimization_history.html": plot_optimization_history(self.study),
+            "parameter_importance.html": plot_param_importances(self.study),
+            "slice.html": plot_slice(self.study),
+            "parallel_coordinate.html": plot_parallel_coordinate(self.study),
         }
 
         try:
 
-            plots["contour.html"] = plot_contour(
-                self.study
-            )
+            plots["contour.html"] = plot_contour(self.study)
 
         except Exception:
 
-            logger.warning(
-                "Contour plot skipped."
-            )
+            logger.warning("Contour plot skipped.")
 
         for filename, figure in plots.items():
 
@@ -175,6 +150,7 @@ class OptunaReportGenerator:
             "Saved %s",
             output_path.name,
         )
+
     # ---------------------------------------------------------
     # CSV Export
     # ---------------------------------------------------------
@@ -184,9 +160,7 @@ class OptunaReportGenerator:
         Export all Optuna trials to CSV.
         """
 
-        logger.info(
-            "Saving trial history..."
-        )
+        logger.info("Saving trial history...")
 
         dataframe = self.study.trials_dataframe()
 
@@ -211,18 +185,11 @@ class OptunaReportGenerator:
         Save the best trial parameters to JSON.
         """
 
-        logger.info(
-            "Saving best parameters..."
-        )
+        logger.info("Saving best parameters...")
 
-        cleaned = self._clean_parameters(
-            self.study.best_trial.params
-        )
+        cleaned = self._clean_parameters(self.study.best_trial.params)
 
-        output_path = (
-            self.output_dir /
-            "best_parameters.json"
-        )
+        output_path = self.output_dir / "best_parameters.json"
 
         with open(
             output_path,
@@ -251,9 +218,7 @@ class OptunaReportGenerator:
         Save study summary statistics.
         """
 
-        logger.info(
-            "Saving study statistics..."
-        )
+        logger.info("Saving study statistics...")
 
         completed_trials = len(
             [
@@ -280,41 +245,19 @@ class OptunaReportGenerator:
         )
 
         statistics = {
-
             "model_name": self.model_name,
-
             "study_name": self.study.study_name,
-
-            "direction": str(
-                self.study.direction
-            ),
-
-            "number_of_trials": len(
-                self.study.trials
-            ),
-
+            "direction": str(self.study.direction),
+            "number_of_trials": len(self.study.trials),
             "completed_trials": completed_trials,
-
             "pruned_trials": pruned_trials,
-
             "failed_trials": failed_trials,
-
             "best_trial": self.study.best_trial.number,
-
-            "best_value": float(
-                self.study.best_value
-            ),
-
-            "best_parameters": self._clean_parameters(
-                self.study.best_trial.params
-            ),
-
+            "best_value": float(self.study.best_value),
+            "best_parameters": self._clean_parameters(self.study.best_trial.params),
         }
 
-        output_path = (
-            self.output_dir /
-            "study_statistics.json"
-        )
+        output_path = self.output_dir / "study_statistics.json"
 
         with open(
             output_path,
@@ -368,9 +311,7 @@ class OptunaReportGenerator:
 
                 if new_key.startswith(prefix):
 
-                    new_key = new_key[
-                        len(prefix):
-                    ]
+                    new_key = new_key[len(prefix) :]
 
                     break
 

@@ -26,6 +26,7 @@ from src.serving.schemas import (
     PredictionResponse,
 )
 
+
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------
@@ -72,14 +73,13 @@ def startup_event() -> None:
 
     except Exception as exc:
         logger.exception("Failed to load prediction model.")
-        raise RuntimeError(
-            "Application startup failed."
-        ) from exc
+        raise RuntimeError("Application startup failed.") from exc
 
 
 # ---------------------------------------------------------------------
 # Root Endpoint
 # ---------------------------------------------------------------------
+
 
 @app.get(
     "/",
@@ -102,6 +102,7 @@ def root() -> dict:
 # Health Endpoint
 # ---------------------------------------------------------------------
 
+
 @app.get(
     "/health",
     response_model=HealthResponse,
@@ -119,9 +120,12 @@ def health() -> HealthResponse:
         model_loaded=health_status["model_loaded"],
         version="1.0.0",
     )
+
+
 # ---------------------------------------------------------------------
 # Prediction Endpoint
 # ---------------------------------------------------------------------
+
 
 @app.post(
     "/predict",
@@ -156,9 +160,7 @@ def predict(request: PredictionRequest) -> PredictionResponse:
     logger.info("Received prediction request.")
 
     try:
-        response = prediction_service.predict(
-            payload=request.model_dump()
-        )
+        response = prediction_service.predict(payload=request.model_dump())
 
         logger.info("Prediction completed successfully.")
 
@@ -184,6 +186,7 @@ def predict(request: PredictionRequest) -> PredictionResponse:
 # ---------------------------------------------------------------------
 # Global Exception Handlers
 # ---------------------------------------------------------------------
+
 
 @app.exception_handler(HTTPException)
 async def http_exception_handler(
@@ -241,7 +244,5 @@ async def general_exception_handler(
 
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        content={
-            "detail": "An unexpected internal error occurred."
-        },
+        content={"detail": "An unexpected internal error occurred."},
     )

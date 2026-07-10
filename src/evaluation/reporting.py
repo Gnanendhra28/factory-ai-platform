@@ -6,6 +6,8 @@ from pathlib import Path
 from typing import Optional
 
 import matplotlib
+
+
 matplotlib.use("Agg")  # Headless/server-safe backend
 
 import matplotlib.pyplot as plt
@@ -13,11 +15,10 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import (
     ConfusionMatrixDisplay,
+    auc,
     precision_recall_curve,
     roc_curve,
-    auc,
 )
-
 from sklearn.pipeline import Pipeline
 
 
@@ -182,7 +183,13 @@ def generate_training_report(
     report_path = reports_dir / "training_report.html"
 
     summary_table = summary_df.sort_values(
-        by=["mean_f1", "mean_roc_auc", "mean_recall", "mean_precision", "mean_accuracy"],
+        by=[
+            "mean_f1",
+            "mean_roc_auc",
+            "mean_recall",
+            "mean_precision",
+            "mean_accuracy",
+        ],
         ascending=False,
     ).to_html(index=False, classes="table", border=0)
 

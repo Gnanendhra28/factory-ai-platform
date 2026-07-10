@@ -1,5 +1,6 @@
 from src.imbalance import SamplingStrategyFactory
 
+
 for strategy in SamplingStrategyFactory.available():
     config = SamplingStrategyFactory.create(strategy)
 

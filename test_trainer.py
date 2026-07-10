@@ -6,6 +6,7 @@ from src.imbalance import (
     SamplingStrategy,
 )
 
+
 df = pd.read_csv("data/processed/processed_ai4i.csv")
 
 target = "Machine failure"

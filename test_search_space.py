@@ -2,6 +2,7 @@ import optuna
 
 from src.tuning import SearchSpaceFactory
 
+
 def objective(trial):
 
     params = SearchSpaceFactory.get_search_space(
@@ -12,6 +13,7 @@ def objective(trial):
     print(params)
 
     return 0.0
+
 
 study = optuna.create_study()
 

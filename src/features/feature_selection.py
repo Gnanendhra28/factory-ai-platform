@@ -21,7 +21,7 @@ def get_features_and_target(df: pd.DataFrame):
         "HDF",
         "PWF",
         "OSF",
-        "RNF"
+        "RNF",
     ]
 
     X = df.drop(columns=drop_columns)

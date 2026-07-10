@@ -1,0 +1,15 @@
+{
+    "study_name": "xgboost_optimization",
+    "best_trial": 394,
+    "best_score": 0.8282721481996571,
+    "number_of_trials": 500,
+    "best_parameters": {
+        "n_estimators": 100,
+        "learning_rate": 0.0686326600999666,
+        "max_depth": 11,
+        "subsample": 0.9573870313921101,
+        "colsample_bytree": 0.9801808320128356,
+        "reg_alpha": 0.2702099462537421,
+        "reg_lambda": 0.12232251130768204
+    }
+}

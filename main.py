@@ -1,9 +1,9 @@
 import argparse
 
 from src.pipeline import (
-    run_training_pipeline,
     run_cross_validation_pipeline,
     run_imbalance_pipeline,
+    run_training_pipeline,
 )
 
 
@@ -16,9 +16,7 @@ PIPELINES = {
 
 def main():
 
-    parser = argparse.ArgumentParser(
-        description="SmartFactory AI Platform"
-    )
+    parser = argparse.ArgumentParser(description="SmartFactory AI Platform")
 
     parser.add_argument(
         "--stage",

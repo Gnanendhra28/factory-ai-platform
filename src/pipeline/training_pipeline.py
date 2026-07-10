@@ -1,18 +1,12 @@
+from src.data.cleaner import clean_data
 from src.data.loader import load_data
 from src.data.validator import validate_data
-from src.data.cleaner import clean_data
-
 from src.features.engineer import create_features
-
-from src.models.splitter import split_data
-
-from src.models.train import train_models
-
 from src.models.evaluate import evaluate_models
-
 from src.models.metrics import print_metrics
-
 from src.models.save_model import save_model
+from src.models.splitter import split_data
+from src.models.train import train_models
 
 
 class TrainingPipeline:
@@ -53,56 +47,27 @@ class TrainingPipeline:
 
         print("\nSplitting Dataset...")
 
-        (
-            self.X_train,
-            self.X_test,
-            self.y_train,
-            self.y_test
-        ) = split_data(self.df)
+        (self.X_train, self.X_test, self.y_train, self.y_test) = split_data(self.df)
 
     def train(self):
 
         print("\nTraining Models...")
 
-        self.models = train_models(
-
-            self.X_train,
-
-            self.y_train
-
-        )
+        self.models = train_models(self.X_train, self.y_train)
 
     def evaluate(self):
 
         print("\nEvaluating Models...")
 
-        self.results = evaluate_models(
+        self.results = evaluate_models(self.models, self.X_test, self.y_test)
 
-            self.models,
-
-            self.X_test,
-
-            self.y_test
-
-        )
-
-        self.metrics = print_metrics(
-
-            self.results
-
-        )
+        self.metrics = print_metrics(self.results)
 
     def save_best_model(self):
 
         best = self.metrics["F1"].idxmax()
 
-        save_model(
-
-            self.models[best],
-
-            "best_model.pkl"
-
-        )
+        save_model(self.models[best], "best_model.pkl")
 
         print("\nBest Model :", best)
 

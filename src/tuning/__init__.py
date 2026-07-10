@@ -1,7 +1,8 @@
-from .search_spaces import SearchSpaceFactory
 from .objective import ObjectiveFactory
-from .tuner import OptunaTuner
 from .optuna_pipeline import OptunaPipeline
+from .search_spaces import SearchSpaceFactory
+from .tuner import OptunaTuner
+
 
 __all__ = [
     "SearchSpaceFactory",

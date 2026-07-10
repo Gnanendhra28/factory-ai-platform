@@ -1,13 +1,13 @@
-# src/pipeline/train_pipeline.py
-
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Tuple
 
 import joblib
 import pandas as pd
+from sklearn.pipeline import Pipeline
 
 from src.config.settings import (
     ID_COLUMNS,
@@ -22,6 +22,7 @@ from src.evaluation.cross_validation import (
     select_best_model,
 )
 from src.evaluation.model_factory import build_model_pipelines
+
 
 logging.basicConfig(
     level=logging.INFO,
@@ -48,24 +49,10 @@ LEAKAGE_COLUMNS = [
 # Utility Functions
 # =============================================================================
 
+
 def infer_target_column(df: pd.DataFrame) -> str:
     """
-    Infer the target column from the configured candidate names.
-
-    Parameters
-    ----------
-    df : pd.DataFrame
-        Input dataframe.
-
-    Returns
-    -------
-    str
-        Target column name.
-
-    Raises
-    ------
-    KeyError
-        If no valid target column exists.
+    Infer the target column from configured candidates.
     """
 
     for candidate in TARGET_COLUMN_CANDIDATES:
@@ -73,8 +60,7 @@ def infer_target_column(df: pd.DataFrame) -> str:
             return candidate
 
     raise KeyError(
-        f"Could not infer target column. "
-        f"Tried: {TARGET_COLUMN_CANDIDATES}"
+        f"Could not infer target column. Tried: {TARGET_COLUMN_CANDIDATES}"
     )
 
 
@@ -82,20 +68,7 @@ def prepare_dataset(
     df: pd.DataFrame,
 ) -> Tuple[pd.DataFrame, pd.Series]:
     """
-    Prepare features and target for model training.
-
-    Drops:
-    - Target column
-    - ID columns
-    - Failure-type leakage columns
-
-    Parameters
-    ----------
-    df : pd.DataFrame
-
-    Returns
-    -------
-    Tuple[pd.DataFrame, pd.Series]
+    Prepare training dataset.
     """
 
     target_column = infer_target_column(df)
@@ -103,15 +76,13 @@ def prepare_dataset(
     drop_columns = []
 
     drop_columns.append(target_column)
-
     drop_columns.extend(ID_COLUMNS)
-
     drop_columns.extend(LEAKAGE_COLUMNS)
 
     drop_columns = [
-        col
-        for col in drop_columns
-        if col in df.columns
+        column
+        for column in drop_columns
+        if column in df.columns
     ]
 
     logger.info(
@@ -146,19 +117,11 @@ def prepare_dataset(
 
 
 def save_model(
-    model,
+    model: Pipeline,
     output_path: Path,
 ) -> None:
     """
     Save trained model.
-
-    Parameters
-    ----------
-    model
-        Trained sklearn pipeline.
-
-    output_path : Path
-        Destination path.
     """
 
     output_path.parent.mkdir(
@@ -171,17 +134,17 @@ def save_model(
         output_path,
     )
 
+    logger.info(
+        "Saved model to %s",
+        output_path,
+    )
+
 
 def save_feature_columns(
     X: pd.DataFrame,
 ) -> None:
     """
-    Save feature column ordering for inference.
-
-    Parameters
-    ----------
-    X : pd.DataFrame
-        Training feature matrix.
+    Save feature ordering.
     """
 
     feature_path = MODELS_DIR / "feature_columns.pkl"
@@ -198,31 +161,40 @@ def save_feature_columns(
 
 
 # =============================================================================
+# Training Result
+# =============================================================================
+
+
+@dataclass(slots=True)
+class TrainingResult:
+    """
+    Training pipeline outputs.
+    """
+
+    model_name: str
+    model: Pipeline
+    model_path: Path
+    feature_columns: list[str]
+    summary_df: pd.DataFrame
+    fold_df: pd.DataFrame
+    reports_dir: Path
+
+
+# =============================================================================
 # Training Pipeline
 # =============================================================================
 
-def run() -> None:
+
+def run() -> TrainingResult:
     """
     Execute the complete training pipeline.
-
-    Steps
-    -----
-    1. Load processed dataset
-    2. Prepare features
-    3. Build candidate models
-    4. Evaluate via cross-validation
-    5. Select best model
-    6. Train on full dataset
-    7. Save trained model
-    8. Save feature ordering
-    9. Save evaluation reports
     """
 
     ensure_directories()
 
     dataset_path = (
-        PROCESSED_DATA_DIR /
-        "processed_ai4i.csv"
+        PROCESSED_DATA_DIR
+        / "processed_ai4i.csv"
     )
 
     if not dataset_path.exists():
@@ -314,8 +286,8 @@ def run() -> None:
     )
 
     model_path = (
-        MODELS_DIR /
-        "best_model.pkl"
+        MODELS_DIR
+        / "best_model.pkl"
     )
 
     save_model(
@@ -335,20 +307,16 @@ def run() -> None:
     )
 
     summary_df.to_csv(
-        reports_dir /
-        "training_model_metrics.csv",
+        reports_dir / "training_model_metrics.csv",
         index=False,
     )
 
     fold_df.to_csv(
-        reports_dir /
-        "training_cross_validation.csv",
+        reports_dir / "training_cross_validation.csv",
         index=False,
     )
 
-    logger.info(
-        "=" * 80
-    )
+    logger.info("=" * 80)
     logger.info(
         "Training pipeline completed successfully."
     )
@@ -364,9 +332,7 @@ def run() -> None:
         "Feature Count : %d",
         X.shape[1],
     )
-    logger.info(
-        "=" * 80
-    )
+    logger.info("=" * 80)
 
     print("\n==============================")
     print("Training Pipeline Complete")
@@ -376,6 +342,16 @@ def run() -> None:
     print(f"Saved Model    : {model_path}")
     print(f"Feature Count  : {X.shape[1]}")
     print(f"Reports Folder : {reports_dir}")
+
+    return TrainingResult(
+        model_name=best_model_name,
+        model=best_model,
+        model_path=model_path,
+        feature_columns=list(X.columns),
+        summary_df=summary_df,
+        fold_df=fold_df,
+        reports_dir=reports_dir,
+    )
 
 
 if __name__ == "__main__":

@@ -18,6 +18,7 @@ from src.config.settings import (
 from src.evaluation.model_factory import build_model_pipelines
 from src.imbalance import ImbalanceEvaluator
 
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s | %(levelname)s | %(message)s",
@@ -32,9 +33,7 @@ def infer_target_column(df: pd.DataFrame) -> str:
     for candidate in TARGET_COLUMN_CANDIDATES:
         if candidate in df.columns:
             return candidate
-    raise KeyError(
-        f"Could not infer target column. Tried: {TARGET_COLUMN_CANDIDATES}"
-    )
+    raise KeyError(f"Could not infer target column. Tried: {TARGET_COLUMN_CANDIDATES}")
 
 
 def prepare_dataset(df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.Series]:

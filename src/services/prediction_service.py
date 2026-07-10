@@ -14,21 +14,18 @@ class PredictionService:
 
     def predict(self, machine):
 
-        df = pd.DataFrame([{
-
-            "Type": machine.Type,
-
-            "Air temperature [K]": machine.Air_temperature_K,
-
-            "Process temperature [K]": machine.Process_temperature_K,
-
-            "Rotational speed [rpm]": machine.Rotational_speed_rpm,
-
-            "Torque [Nm]": machine.Torque_Nm,
-
-            "Tool wear [min]": machine.Tool_wear_min
-
-        }])
+        df = pd.DataFrame(
+            [
+                {
+                    "Type": machine.Type,
+                    "Air temperature [K]": machine.Air_temperature_K,
+                    "Process temperature [K]": machine.Process_temperature_K,
+                    "Rotational speed [rpm]": machine.Rotational_speed_rpm,
+                    "Torque [Nm]": machine.Torque_Nm,
+                    "Tool wear [min]": machine.Tool_wear_min,
+                }
+            ]
+        )
 
         df = FeatureService.transform(df)
 
@@ -39,13 +36,8 @@ class PredictionService:
         recommendation = RecommendationService.recommend(probability)
 
         return {
-
             "prediction": int(prediction),
-
             "failure_probability": round(float(probability), 4),
-
             "health_score": round(float(health), 2),
-
-            "recommendation": recommendation
-
+            "recommendation": recommendation,
         }

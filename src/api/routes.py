@@ -1,7 +1,8 @@
 from fastapi import APIRouter
 
-from src.services.prediction_service import PredictionService
 from src.inference.schemas import MachineInput
+from src.services.prediction_service import PredictionService
+
 
 router = APIRouter()
 

@@ -25,6 +25,7 @@ import shap
 
 from .shap_explainer import SHAPExplainer
 
+
 logger = logging.getLogger(__name__)
 
 
@@ -56,9 +57,7 @@ class LocalExplanationGenerator:
             exist_ok=True,
         )
 
-        logger.info(
-            "LocalExplanationGenerator initialized."
-        )
+        logger.info("LocalExplanationGenerator initialized.")
 
     # ---------------------------------------------------------
     # Instance Explanation
@@ -119,9 +118,7 @@ class LocalExplanationGenerator:
         matplotlib.figure.Figure
         """
 
-        logger.info(
-            "Generating waterfall plot..."
-        )
+        logger.info("Generating waterfall plot...")
 
         explanation = self.explain_instance(
             index,
@@ -162,9 +159,7 @@ class LocalExplanationGenerator:
         plotly/html object
         """
 
-        logger.info(
-            "Generating force plot..."
-        )
+        logger.info("Generating force plot...")
 
         explanation = self.explain_instance(
             index,
@@ -177,6 +172,7 @@ class LocalExplanationGenerator:
             feature_names=self.explainer.features,
             matplotlib=False,
         )
+
     # ---------------------------------------------------------
     # Decision Plot
     # ---------------------------------------------------------
@@ -202,9 +198,7 @@ class LocalExplanationGenerator:
         matplotlib.figure.Figure
         """
 
-        logger.info(
-            "Generating decision plot..."
-        )
+        logger.info("Generating decision plot...")
 
         explanation = self.explain_instance(
             index,
@@ -243,19 +237,14 @@ class LocalExplanationGenerator:
 
         if filename is None:
 
-            filename = (
-                f"waterfall_{index}.png"
-            )
+            filename = f"waterfall_{index}.png"
 
         figure = self.waterfall_plot(
             index=index,
             show=False,
         )
 
-        output_path = (
-            self.output_dir /
-            filename
-        )
+        output_path = self.output_dir / filename
 
         figure.savefig(
             output_path,
@@ -287,19 +276,14 @@ class LocalExplanationGenerator:
 
         if filename is None:
 
-            filename = (
-                f"decision_{index}.png"
-            )
+            filename = f"decision_{index}.png"
 
         figure = self.decision_plot(
             index=index,
             show=False,
         )
 
-        output_path = (
-            self.output_dir /
-            filename
-        )
+        output_path = self.output_dir / filename
 
         figure.savefig(
             output_path,
@@ -331,18 +315,13 @@ class LocalExplanationGenerator:
 
         if filename is None:
 
-            filename = (
-                f"force_{index}.html"
-            )
+            filename = f"force_{index}.html"
 
         force = self.force_plot(
             index=index,
         )
 
-        output_path = (
-            self.output_dir /
-            filename
-        )
+        output_path = self.output_dir / filename
 
         shap.save_html(
             str(output_path),
@@ -377,29 +356,21 @@ class LocalExplanationGenerator:
         dict[str, Path]
         """
 
-        logger.info(
-            "Generating all local explanations..."
-        )
+        logger.info("Generating all local explanations...")
 
         outputs = {
-
             "waterfall": self.save_waterfall_plot(
                 index,
             ),
-
             "decision": self.save_decision_plot(
                 index,
             ),
-
             "force": self.save_force_plot(
                 index,
             ),
-
         }
 
-        logger.info(
-            "Finished generating local explanations."
-        )
+        logger.info("Finished generating local explanations.")
 
         return outputs
 
@@ -424,24 +395,14 @@ class LocalExplanationGenerator:
         dict[str, Any]
         """
 
-        prediction = self.explainer.predict(
-            self.explainer.X.iloc[[index]]
-        )[0]
+        prediction = self.explainer.predict(self.explainer.X.iloc[[index]])[0]
 
-        probability = self.explainer.predict_proba(
-            self.explainer.X.iloc[[index]]
-        )[0]
+        probability = self.explainer.predict_proba(self.explainer.X.iloc[[index]])[0]
 
         return {
-
             "instance": index,
-
             "prediction": int(prediction),
-
             "probability": probability.tolist(),
-
             "expected_value": self.explainer.expected_value,
-
             "features": self.explainer.features,
-
         }

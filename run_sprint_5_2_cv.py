@@ -26,6 +26,7 @@ from src.evaluation.reporting import (
     save_roc_curve_plot,
 )
 
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s | %(levelname)s | %(message)s",
@@ -37,9 +38,7 @@ def infer_target_column(df: pd.DataFrame) -> str:
     for candidate in TARGET_COLUMN_CANDIDATES:
         if candidate in df.columns:
             return candidate
-    raise KeyError(
-        f"Could not infer target column. Tried: {TARGET_COLUMN_CANDIDATES}"
-    )
+    raise KeyError(f"Could not infer target column. Tried: {TARGET_COLUMN_CANDIDATES}")
 
 
 def prepare_dataset(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
@@ -67,7 +66,11 @@ def main() -> None:
     logger.info("Dataset shape: %s", df.shape)
 
     X, y = prepare_dataset(df)
-    logger.info("Feature shape: %s | Target distribution: %s", X.shape, y.value_counts().to_dict())
+    logger.info(
+        "Feature shape: %s | Target distribution: %s",
+        X.shape,
+        y.value_counts().to_dict(),
+    )
 
     logger.info("Building model pipelines")
     models = build_model_pipelines(X, random_state=RANDOM_STATE)
@@ -89,7 +92,13 @@ def main() -> None:
 
     # Save tabular reports
     summary_df_sorted = summary_df.sort_values(
-        by=["mean_f1", "mean_roc_auc", "mean_recall", "mean_precision", "mean_accuracy"],
+        by=[
+            "mean_f1",
+            "mean_roc_auc",
+            "mean_recall",
+            "mean_precision",
+            "mean_accuracy",
+        ],
         ascending=False,
     )
     summary_df_sorted.to_csv(reports_dir / "model_metrics.csv", index=False)
@@ -132,7 +141,9 @@ def main() -> None:
         fold_df=fold_df,
         best_model_name=best_model_name,
         reports_dir=reports_dir,
-        feature_importance_path=feature_importance_path if generated_feature_importance else None,
+        feature_importance_path=(
+            feature_importance_path if generated_feature_importance else None
+        ),
     )
 
     logger.info("Saved model_metrics.csv")

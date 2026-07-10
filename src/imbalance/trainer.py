@@ -114,25 +114,19 @@ class ImbalanceTrainer:
         # Logistic Regression
         if "class_weight" in params:
 
-            estimator.set_params(
-                class_weight="balanced"
-            )
+            estimator.set_params(class_weight="balanced")
 
         # Random Forest
 
         if "class_weight" in params:
 
-            estimator.set_params(
-                class_weight="balanced"
-            )
+            estimator.set_params(class_weight="balanced")
 
         # LightGBM
 
         if "class_weight" in params:
 
-            estimator.set_params(
-                class_weight="balanced"
-            )
+            estimator.set_params(class_weight="balanced")
 
         # XGBoost
 
@@ -141,8 +135,6 @@ class ImbalanceTrainer:
             positives = (y_train == 1).sum()
             negatives = (y_train == 0).sum()
 
-            estimator.set_params(
-                scale_pos_weight=negatives / positives
-            )
+            estimator.set_params(scale_pos_weight=negatives / positives)
 
         return estimator

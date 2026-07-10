@@ -5,9 +5,7 @@ class ModelService:
 
     def __init__(self):
 
-        self.model = load_model(
-            "data/models/best_model.pkl"
-        )
+        self.model = load_model("data/models/best_model.pkl")
 
     def predict(self, df):
 

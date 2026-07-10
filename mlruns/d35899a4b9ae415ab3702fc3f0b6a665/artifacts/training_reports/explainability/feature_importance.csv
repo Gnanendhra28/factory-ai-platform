@@ -1,0 +1,14 @@
+feature,importance,rank
+numeric__Rotational speed [rpm],3.4978408939499415e-17,1
+numeric__Temperature Stress,2.973743738640634e-17,2
+numeric__Temperature Difference,2.967636004286549e-17,3
+numeric__Power Estimate,2.833270816344927e-17,4
+numeric__Torque [Nm],2.5310136778577355e-17,5
+numeric__Tool wear [min],2.3189686886277794e-17,6
+numeric__Wear Rate,2.0461591439485758e-17,7
+numeric__Health Score,1.97712323130126e-17,8
+numeric__Air temperature [K],1.7157267598612386e-17,9
+numeric__Process temperature [K],1.392658118044571e-17,10
+categorical__Type_L,3.5605612272985755e-18,11
+categorical__Type_H,2.1071499530153424e-18,12
+categorical__Type_M,1.4141048969778433e-18,13
