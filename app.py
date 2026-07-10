@@ -21,7 +21,6 @@ import uvicorn
 
 from src.serving.api import app
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -30,7 +29,9 @@ def main() -> None:
     Start the FastAPI application using Uvicorn.
     """
 
-    logger.info("Launching SmartFactory AI Platform API.")
+    logger.info(
+        "Launching SmartFactory AI Platform API."
+    )
 
     uvicorn.run(
         "app:app",

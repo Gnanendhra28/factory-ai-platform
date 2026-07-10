@@ -19,8 +19,9 @@ from __future__ import annotations
 import copy
 import logging
 from pathlib import Path
-import numpy as np
+
 import matplotlib.pyplot as plt
+import numpy as np
 import shap
 
 from .feature_importance import (
@@ -73,6 +74,7 @@ class GlobalExplanationGenerator:
     # ---------------------------------------------------------
 
     import copy
+
     import numpy as np
 
     def _shap_values(
@@ -82,27 +84,21 @@ class GlobalExplanationGenerator:
         Return SHAP values compatible with SHAP plotting.
         """
 
-        explanation = copy.deepcopy(
-            self.explainer.shap_values
-        )
+        explanation = copy.deepcopy(self.explainer.shap_values)
 
         if (
             hasattr(explanation, "values")
             and isinstance(explanation.values, np.ndarray)
             and explanation.values.ndim == 3
         ):
-            logger.info(
-                "Converting 3D SHAP values to 2D for visualization."
-            )
+            logger.info("Converting 3D SHAP values to 2D for visualization.")
             explanation.values = explanation.values[:, :, 1]
             if (
                 hasattr(explanation, "base_values")
                 and isinstance(explanation.base_values, np.ndarray)
                 and explanation.base_values.ndim == 2
             ):
-                explanation.base_values = (
-                    explanation.base_values[:, 1]
-                )
+                explanation.base_values = explanation.base_values[:, 1]
 
         return explanation
 

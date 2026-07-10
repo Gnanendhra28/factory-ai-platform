@@ -21,13 +21,14 @@ from pathlib import Path
 from typing import Any
 
 import joblib
-import optuna
 import pandas as pd
 
+import optuna
 from src.config.settings import (
     OPTUNA_REPORTS_DIR,
     OPTUNA_STUDIES_DIR,
 )
+
 
 logger = logging.getLogger(__name__)
 
@@ -85,10 +86,7 @@ def save_study(
         exist_ok=True,
     )
 
-    output_path = (
-        OPTUNA_STUDIES_DIR
-        / f"{study.study_name}.pkl"
-    )
+    output_path = OPTUNA_STUDIES_DIR / f"{study.study_name}.pkl"
 
     joblib.dump(
         study,
@@ -155,10 +153,7 @@ def save_best_parameters(
         exist_ok=True,
     )
 
-    output_path = (
-        OPTUNA_REPORTS_DIR
-        / f"{study.study_name}_best_parameters.json"
-    )
+    output_path = OPTUNA_REPORTS_DIR / f"{study.study_name}_best_parameters.json"
 
     with output_path.open(
         "w",
@@ -204,10 +199,7 @@ def save_trials_dataframe(
         exist_ok=True,
     )
 
-    output_path = (
-        OPTUNA_REPORTS_DIR
-        / f"{study.study_name}_trials.csv"
-    )
+    output_path = OPTUNA_REPORTS_DIR / f"{study.study_name}_trials.csv"
 
     study_to_dataframe(
         study,
@@ -256,9 +248,7 @@ def summarize_study(
         "best_parameters": study.best_params,
     }
 
-    logger.info(
-        "Generated optimization summary."
-    )
+    logger.info("Generated optimization summary.")
 
     return summary
 
@@ -283,10 +273,7 @@ def save_summary(
         exist_ok=True,
     )
 
-    output_path = (
-        OPTUNA_REPORTS_DIR
-        / f"{study.study_name}_summary.json"
-    )
+    output_path = OPTUNA_REPORTS_DIR / f"{study.study_name}_summary.json"
 
     summary = summarize_study(
         study,
@@ -331,9 +318,7 @@ def export_study(
     dict[str, Path]
     """
 
-    logger.info(
-        "Exporting Optuna artifacts."
-    )
+    logger.info("Exporting Optuna artifacts.")
 
     return {
         "study": save_study(study),

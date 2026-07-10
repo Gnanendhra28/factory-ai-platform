@@ -27,6 +27,7 @@ import matplotlib.figure
 import mlflow
 import pandas as pd
 
+
 logger = logging.getLogger(__name__)
 
 
@@ -172,10 +173,7 @@ class ArtifactLogger:
         )
 
         with tempfile.TemporaryDirectory() as tmp_dir:
-            output_path = (
-                Path(tmp_dir)
-                / artifact_file
-            )
+            output_path = Path(tmp_dir) / artifact_file
 
             dataframe.to_csv(
                 output_path,
@@ -211,10 +209,7 @@ class ArtifactLogger:
         )
 
         with tempfile.TemporaryDirectory() as tmp_dir:
-            output_path = (
-                Path(tmp_dir)
-                / artifact_file
-            )
+            output_path = Path(tmp_dir) / artifact_file
 
             with output_path.open(
                 "w",
@@ -255,10 +250,7 @@ class ArtifactLogger:
         )
 
         with tempfile.TemporaryDirectory() as tmp_dir:
-            output_path = (
-                Path(tmp_dir)
-                / artifact_file
-            )
+            output_path = Path(tmp_dir) / artifact_file
 
             output_path.write_text(
                 text,
@@ -290,9 +282,7 @@ class ArtifactLogger:
             MLflow artifact path.
         """
 
-        logger.info(
-            "Logging Scikit-Learn model."
-        )
+        logger.info("Logging Scikit-Learn model.")
 
         mlflow.sklearn.log_model(
             sk_model=model,

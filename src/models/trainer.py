@@ -69,7 +69,7 @@ class Trainer:
 
         print("\nSplitting Dataset...")
 
-        (self.X_train, self.X_test, self.y_train, self.y_test) = split_data(self.df)
+        self.X_train, self.X_test, self.y_train, self.y_test = split_data(self.df)
 
         print("Train Shape :", self.X_train.shape)
         print("Test Shape  :", self.X_test.shape)

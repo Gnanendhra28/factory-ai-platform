@@ -17,13 +17,13 @@ Responsibilities
 
 from __future__ import annotations
 
-import json
 import logging
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 from mlflow import MlflowClient
+
 
 logger = logging.getLogger(__name__)
 
@@ -72,9 +72,7 @@ class TrackingReport:
         pd.DataFrame
             Summary of experiment runs.
         """
-        logger.info(
-            "Generating experiment summary."
-        )
+        logger.info("Generating experiment summary.")
 
         runs = self.client.search_runs(
             experiment_ids=[experiment_id],
@@ -255,9 +253,7 @@ class TrackingReport:
         output_directory : str | Path
             Output directory.
         """
-        logger.info(
-            "Generating MLflow reports."
-        )
+        logger.info("Generating MLflow reports.")
 
         output_directory = Path(output_directory)
         output_directory.mkdir(
@@ -265,9 +261,7 @@ class TrackingReport:
             exist_ok=True,
         )
 
-        summary = self.experiment_summary(
-            experiment_id
-        )
+        summary = self.experiment_summary(experiment_id)
 
         self.export_csv(
             summary,
@@ -284,6 +278,4 @@ class TrackingReport:
             output_directory / "experiment_summary.md",
         )
 
-        logger.info(
-            "MLflow reporting complete."
-        )
+        logger.info("MLflow reporting complete.")

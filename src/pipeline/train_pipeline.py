@@ -59,9 +59,7 @@ def infer_target_column(df: pd.DataFrame) -> str:
         if candidate in df.columns:
             return candidate
 
-    raise KeyError(
-        f"Could not infer target column. Tried: {TARGET_COLUMN_CANDIDATES}"
-    )
+    raise KeyError(f"Could not infer target column. Tried: {TARGET_COLUMN_CANDIDATES}")
 
 
 def prepare_dataset(
@@ -79,11 +77,7 @@ def prepare_dataset(
     drop_columns.extend(ID_COLUMNS)
     drop_columns.extend(LEAKAGE_COLUMNS)
 
-    drop_columns = [
-        column
-        for column in drop_columns
-        if column in df.columns
-    ]
+    drop_columns = [column for column in drop_columns if column in df.columns]
 
     logger.info(
         "Dropping %d columns: %s",
@@ -99,9 +93,7 @@ def prepare_dataset(
     y = df[target_column].astype(int)
 
     if X.empty:
-        raise ValueError(
-            "Feature dataframe is empty after preprocessing."
-        )
+        raise ValueError("Feature dataframe is empty after preprocessing.")
 
     logger.info(
         "Final feature count: %d",
@@ -192,19 +184,12 @@ def run() -> TrainingResult:
 
     ensure_directories()
 
-    dataset_path = (
-        PROCESSED_DATA_DIR
-        / "processed_ai4i.csv"
-    )
+    dataset_path = PROCESSED_DATA_DIR / "processed_ai4i.csv"
 
     if not dataset_path.exists():
-        raise FileNotFoundError(
-            f"Processed dataset not found: {dataset_path}"
-        )
+        raise FileNotFoundError(f"Processed dataset not found: {dataset_path}")
 
-    logger.info(
-        "Loading processed dataset..."
-    )
+    logger.info("Loading processed dataset...")
 
     df = pd.read_csv(dataset_path)
 
@@ -225,27 +210,21 @@ def run() -> TrainingResult:
         y.value_counts(),
     )
 
-    logger.info(
-        "Building model pipelines..."
-    )
+    logger.info("Building model pipelines...")
 
     models = build_model_pipelines(
         X=X,
         random_state=RANDOM_STATE,
     )
 
-    logger.info(
-        "Running cross-validation..."
-    )
+    logger.info("Running cross-validation...")
 
-    summary_df, fold_df, results = (
-        evaluate_models_with_cv(
-            models=models,
-            X=X,
-            y=y,
-            n_splits=5,
-            random_state=RANDOM_STATE,
-        )
+    summary_df, fold_df, results = evaluate_models_with_cv(
+        models=models,
+        X=X,
+        y=y,
+        n_splits=5,
+        random_state=RANDOM_STATE,
     )
 
     summary_df = summary_df.sort_values(
@@ -271,9 +250,7 @@ def run() -> TrainingResult:
 
     best_model = models[best_model_name]
 
-    logger.info(
-        "Training best model on full dataset..."
-    )
+    logger.info("Training best model on full dataset...")
 
     best_model.fit(
         X,
@@ -285,10 +262,7 @@ def run() -> TrainingResult:
         exist_ok=True,
     )
 
-    model_path = (
-        MODELS_DIR
-        / "best_model.pkl"
-    )
+    model_path = MODELS_DIR / "best_model.pkl"
 
     save_model(
         best_model,
@@ -317,9 +291,7 @@ def run() -> TrainingResult:
     )
 
     logger.info("=" * 80)
-    logger.info(
-        "Training pipeline completed successfully."
-    )
+    logger.info("Training pipeline completed successfully.")
     logger.info(
         "Best Model : %s",
         best_model_name,

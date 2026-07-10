@@ -22,6 +22,7 @@ from typing import Optional
 from mlflow import MlflowClient
 from mlflow.exceptions import MlflowException
 
+
 logger = logging.getLogger(__name__)
 
 
@@ -188,9 +189,7 @@ class ModelRegistry:
         Optional[ModelVersion]
             Latest version or None.
         """
-        versions = self.client.search_model_versions(
-            f"name='{model_name}'"
-        )
+        versions = self.client.search_model_versions(f"name='{model_name}'")
 
         if not versions:
             logger.warning(
@@ -307,13 +306,9 @@ class ModelRegistry:
         list
             Registered model objects.
         """
-        logger.info(
-            "Listing registered models."
-        )
+        logger.info("Listing registered models.")
 
-        return list(
-            self.client.search_registered_models()
-        )
+        return list(self.client.search_registered_models())
 
     # ------------------------------------------------------------------
     # Deletion
@@ -344,4 +339,3 @@ class ModelRegistry:
             name=model_name,
             version=version,
         )
-        

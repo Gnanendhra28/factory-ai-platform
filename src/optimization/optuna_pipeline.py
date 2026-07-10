@@ -37,30 +37,22 @@ from src.config.settings import (
     PROCESSED_DATA_DIR,
     RANDOM_STATE,
 )
-
 from src.evaluation.cross_validation import (
     evaluate_models_with_cv,
 )
-
 from src.evaluation.model_factory import (
     build_model_pipelines,
 )
-
 from src.optimization.reports import (
     OptimizationReportGenerator,
 )
-
 from src.optimization.tuner import (
     OptunaTuner,
 )
-
-from src.optimization.utils import (
-    export_study,
-)
-
 from src.pipeline.train_pipeline import (
     prepare_dataset,
 )
+
 
 logger = logging.getLogger(__name__)
 
@@ -127,16 +119,10 @@ class OptunaPipeline:
         )
 
         self.reports_dir = (
-            reports_dir
-            if reports_dir is not None
-            else Path("reports") / "optimization"
+            reports_dir if reports_dir is not None else Path("reports") / "optimization"
         )
 
-        self.models_dir = (
-            models_dir
-            if models_dir is not None
-            else MODELS_DIR
-        )
+        self.models_dir = models_dir if models_dir is not None else MODELS_DIR
 
         self.reports_dir.mkdir(
             parents=True,
@@ -167,9 +153,7 @@ class OptunaPipeline:
         self.best_model: ClassifierMixin | None = None
         self.best_score: float = float("-inf")
 
-        logger.info(
-            "OptunaPipeline initialized successfully."
-        )
+        logger.info("OptunaPipeline initialized successfully.")
 
     # ------------------------------------------------------------------#
     # Dataset
@@ -191,17 +175,13 @@ class OptunaPipeline:
         )
 
         if not self.dataset_path.exists():
-            raise FileNotFoundError(
-                f"Dataset not found: {self.dataset_path}"
-            )
+            raise FileNotFoundError(f"Dataset not found: {self.dataset_path}")
 
         self.dataset = pd.read_csv(
             self.dataset_path,
         )
 
-        logger.info(
-            "Dataset loaded successfully."
-        )
+        logger.info("Dataset loaded successfully.")
 
         logger.info(
             "Dataset shape: %s",
@@ -222,33 +202,20 @@ class OptunaPipeline:
         training pipeline.
         """
 
-        logger.info(
-            "Preparing training features..."
-        )
+        logger.info("Preparing training features...")
 
         if self.dataset is None:
-            raise RuntimeError(
-                "Dataset must be loaded before feature preparation."
-            )
+            raise RuntimeError("Dataset must be loaded before feature preparation.")
 
-        self.X_train, self.y_train = prepare_dataset( 
+        self.X_train, self.y_train = prepare_dataset(
             self.dataset,
-        ) 
-        logger.info(    
-            "Training shape: %s",   
-            self.X_train.shape,
-        )     
-
-        logger.info(
-            "Training features prepared successfully."
         )
-
         logger.info(
             "Training shape: %s",
             self.X_train.shape,
         )
 
-        
+        logger.info("Training features prepared successfully.")
 
     # ------------------------------------------------------------------#
     # Models
@@ -261,9 +228,7 @@ class OptunaPipeline:
         Reuses model_factory.py.
         """
 
-        logger.info(
-            "Building candidate model pipelines..."
-        )
+        logger.info("Building candidate model pipelines...")
 
         self.models = build_model_pipelines(
             X=self.X_train,
@@ -289,20 +254,12 @@ class OptunaPipeline:
         Optimize every candidate model using Optuna.
         """
 
-        logger.info(
-            "=" * 70
-        )
-        logger.info(
-            "Starting Optuna optimization..."
-        )
-        logger.info(
-            "=" * 70
-        )
+        logger.info("=" * 70)
+        logger.info("Starting Optuna optimization...")
+        logger.info("=" * 70)
 
         if not self.models:
-            raise RuntimeError(
-                "Models have not been created."
-            )
+            raise RuntimeError("Models have not been created.")
 
         for model_name, pipeline in self.models.items():
 
@@ -323,9 +280,7 @@ class OptunaPipeline:
 
             self.studies[model_name] = study
 
-            self.best_params[model_name] = (
-                study.best_params
-            )
+            self.best_params[model_name] = study.best_params
 
             logger.info(
                 "Optimization finished for %s",
@@ -341,6 +296,7 @@ class OptunaPipeline:
                 "Best Parameters: %s",
                 study.best_params,
             )
+
     # ------------------------------------------------------------------#
     # Retraining
     # ------------------------------------------------------------------#
@@ -357,8 +313,7 @@ class OptunaPipeline:
 
         if not self.best_params:
             raise RuntimeError(
-                "No optimization results found. "
-                "Run optimize_models() first."
+                "No optimization results found. " "Run optimize_models() first."
             )
 
         self.optimized_models.clear()
@@ -377,8 +332,7 @@ class OptunaPipeline:
 
             if params:
                 pipeline_params = {
-                    f"model__{key}": value
-                    for key, value in params.items()
+                    f"model__{key}": value for key, value in params.items()
                 }
                 pipeline.set_params(**pipeline_params)
 
@@ -387,9 +341,7 @@ class OptunaPipeline:
                 self.y_train,
             )
 
-            self.optimized_models[
-                model_name
-            ] = pipeline
+            self.optimized_models[model_name] = pipeline
 
             logger.info(
                 "%s retrained successfully.",
@@ -421,9 +373,7 @@ class OptunaPipeline:
         logger.info("=" * 70)
 
         if not self.optimized_models:
-            raise RuntimeError(
-                "Optimized models are unavailable."
-            )
+            raise RuntimeError("Optimized models are unavailable.")
 
         evaluation_output = evaluate_models_with_cv(
             models=self.optimized_models,
@@ -435,17 +385,11 @@ class OptunaPipeline:
             evaluation_output,
             tuple,
         ):
-            self.evaluation_results = (
-                evaluation_output[0]
-            )
+            self.evaluation_results = evaluation_output[0]
         else:
-            self.evaluation_results = (
-                evaluation_output
-            )
+            self.evaluation_results = evaluation_output
 
-        logger.info(
-            "Optimized model evaluation completed."
-        )
+        logger.info("Optimized model evaluation completed.")
 
         return self.evaluation_results
 
@@ -463,16 +407,14 @@ class OptunaPipeline:
         logger.info("=" * 70)
 
         if self.evaluation_results is None:
-            raise RuntimeError(
-                "Evaluation results not available."
-            )
-        print(self.evaluation_results.columns.tolist())
+            raise RuntimeError("Evaluation results not available.")
+
         score_column = "mean_f1"
 
         if score_column not in self.evaluation_results.columns:
             raise RuntimeError(
                 f"Column '{score_column}' not found in evaluation results."
-           )
+            )
 
         model_column = "model"
 
@@ -481,24 +423,16 @@ class OptunaPipeline:
                 f"column '{model_column}' not found in evaluation results."
             )
 
-        best_row = (
-            self.evaluation_results
-            .sort_values(
-                by=score_column,
-                ascending=False,
-            )
-            .iloc[0]
-        )
+        best_row = self.evaluation_results.sort_values(
+            by=score_column,
+            ascending=False,
+        ).iloc[0]
 
         self.best_model_name = best_row[model_column]
 
-        self.best_score = float(
-            best_row[score_column]
-        )
+        self.best_score = float(best_row[score_column])
 
-        self.best_model = self.optimized_models[
-            self.best_model_name
-        ]
+        self.best_model = self.optimized_models[self.best_model_name]
 
         logger.info(
             "Best optimized model: %s",
@@ -534,10 +468,7 @@ class OptunaPipeline:
                 model_name,
             )
 
-            model_report_dir = (
-                self.reports_dir
-                / model_name
-            )
+            model_report_dir = self.reports_dir / model_name
 
             model_report_dir.mkdir(
                 parents=True,
@@ -562,10 +493,6 @@ class OptunaPipeline:
         logger.info("Optimization report generation completed.")
         logger.info("=" * 70)
 
-    # ------------------------------------------------------------------#
-    # Persistence
-    # ------------------------------------------------------------------#
-
     def save_best_model(self) -> Path:
         """
         Save the best optimized model.
@@ -581,14 +508,9 @@ class OptunaPipeline:
         logger.info("=" * 70)
 
         if self.best_model is None:
-            raise RuntimeError(
-                "Best model has not been selected."
-            )
+            raise RuntimeError("Best model has not been selected.")
 
-        model_path = (
-            self.models_dir
-            / "best_optimized_model.joblib"
-        )
+        model_path = self.models_dir / "best_optimized_model.joblib"
 
         joblib.dump(
             self.best_model,
@@ -601,7 +523,8 @@ class OptunaPipeline:
         )
 
         return model_path
-            # ------------------------------------------------------------------#
+        # ------------------------------------------------------------------#
+
     # Pipeline Runner
     # ------------------------------------------------------------------#
 
@@ -667,9 +590,11 @@ class OptunaPipeline:
             model_path=model_path,
         )
 
+
 # ======================================================================#
 # Main
 # ======================================================================#
+
 
 def main() -> None:
     """
@@ -678,12 +603,7 @@ def main() -> None:
 
     logging.basicConfig(
         level=logging.INFO,
-        format=(
-            "%(asctime)s | "
-            "%(levelname)s | "
-            "%(name)s | "
-            "%(message)s"
-        ),
+        format=("%(asctime)s | " "%(levelname)s | " "%(name)s | " "%(message)s"),
     )
 
     pipeline = OptunaPipeline()

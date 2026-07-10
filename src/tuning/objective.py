@@ -16,7 +16,6 @@ from __future__ import annotations
 from typing import Dict
 
 import numpy as np
-import optuna
 from lightgbm import LGBMClassifier
 from sklearn.base import clone
 from sklearn.ensemble import RandomForestClassifier
@@ -24,6 +23,7 @@ from sklearn.metrics import f1_score
 from sklearn.model_selection import StratifiedKFold
 from xgboost import XGBClassifier
 
+import optuna
 from src.tuning.search_spaces import SearchSpaceFactory
 
 

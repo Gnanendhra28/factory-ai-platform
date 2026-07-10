@@ -20,7 +20,6 @@ import json
 import logging
 from pathlib import Path
 
-import optuna
 from optuna.visualization import (
     plot_contour,
     plot_optimization_history,
@@ -29,7 +28,9 @@ from optuna.visualization import (
     plot_slice,
 )
 
+import optuna
 from src.config.settings import OPTUNA_REPORTS_DIR
+
 
 logger = logging.getLogger(__name__)
 
@@ -57,9 +58,7 @@ class OptimizationReportGenerator:
         self.study = study
 
         self.output_dir = (
-            Path(output_dir)
-            if output_dir is not None
-            else OPTUNA_REPORTS_DIR
+            Path(output_dir) if output_dir is not None else OPTUNA_REPORTS_DIR
         )
 
         self.output_dir.mkdir(
@@ -204,20 +203,13 @@ class OptimizationReportGenerator:
         Path
         """
 
-        output_path = (
-            self.output_dir
-            / "optimization_dashboard.json"
-        )
+        output_path = self.output_dir / "optimization_dashboard.json"
 
         dashboard = {
             "study_name": self.study.study_name,
             "best_trial": self.study.best_trial.number,
-            "best_score": float(
-                self.study.best_value
-            ),
-            "number_of_trials": len(
-                self.study.trials
-            ),
+            "best_score": float(self.study.best_value),
+            "number_of_trials": len(self.study.trials),
             "best_parameters": self.study.best_params,
         }
 
@@ -232,9 +224,7 @@ class OptimizationReportGenerator:
                 indent=4,
             )
 
-        logger.info(
-            "Dashboard saved."
-        )
+        logger.info("Dashboard saved.")
 
         return output_path
 

@@ -120,11 +120,7 @@ class TestPredictionEndpoint:
 
         assert 0.0 <= body["probability_failure"] <= 1.0
 
-        assert (
-            0.0
-            <= body["probability_no_failure"]
-            <= 1.0
-        )
+        assert 0.0 <= body["probability_no_failure"] <= 1.0
 
     def test_probability_sum(
         self,
@@ -143,10 +139,7 @@ class TestPredictionEndpoint:
 
         body = response.json()
 
-        total = (
-            body["probability_failure"]
-            + body["probability_no_failure"]
-        )
+        total = body["probability_failure"] + body["probability_no_failure"]
 
         assert abs(total - 1.0) < 1e-6
 

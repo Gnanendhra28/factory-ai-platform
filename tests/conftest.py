@@ -12,7 +12,6 @@ Responsibilities
 
 from __future__ import annotations
 
-from pathlib import Path
 
 import joblib
 import pytest
@@ -25,6 +24,7 @@ from src.config.settings import MODELS_DIR
 # ==========================================================
 # FastAPI Client
 # ==========================================================
+
 
 @pytest.fixture(scope="session")
 def client() -> TestClient:
@@ -42,6 +42,7 @@ def client() -> TestClient:
 # Load Model
 # ==========================================================
 
+
 @pytest.fixture(scope="session")
 def model():
     """
@@ -54,9 +55,7 @@ def model():
 
     model_path = MODELS_DIR / "best_model.pkl"
 
-    assert model_path.exists(), (
-        f"Model not found: {model_path}"
-    )
+    assert model_path.exists(), f"Model not found: {model_path}"
 
     return joblib.load(model_path)
 
@@ -64,6 +63,7 @@ def model():
 # ==========================================================
 # Sample Prediction Request
 # ==========================================================
+
 
 @pytest.fixture(scope="session")
 def sample_request() -> dict:
@@ -89,6 +89,7 @@ def sample_request() -> dict:
 # Invalid Prediction Request
 # ==========================================================
 
+
 @pytest.fixture(scope="session")
 def invalid_request() -> dict:
     """
@@ -108,6 +109,7 @@ def invalid_request() -> dict:
 # ==========================================================
 # Project Root
 # ==========================================================
+
 
 @pytest.fixture(scope="session")
 def client():

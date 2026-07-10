@@ -28,6 +28,7 @@ import mlflow
 from mlflow.entities import Run
 from mlflow.tracking import MlflowClient
 
+
 logger = logging.getLogger(__name__)
 
 
@@ -79,9 +80,7 @@ class MLflowManager:
 
         if self.tracking_uri:
 
-            mlflow.set_tracking_uri(
-                self.tracking_uri
-            )
+            mlflow.set_tracking_uri(self.tracking_uri)
 
             logger.info(
                 "Using tracking URI: %s",
@@ -92,26 +91,18 @@ class MLflowManager:
 
             project_root = Path(__file__).resolve().parents[2]
 
-            database_path = (
-                project_root / "mlflow.db"
-            )
+            database_path = project_root / "mlflow.db"
 
-            artifact_path = (
-                project_root / "mlruns"
-            )
+            artifact_path = project_root / "mlruns"
 
             artifact_path.mkdir(
                 parents=True,
                 exist_ok=True,
             )
 
-            tracking_uri = (
-                f"sqlite:///{database_path}"
-            )
+            tracking_uri = f"sqlite:///{database_path}"
 
-            mlflow.set_tracking_uri(
-                tracking_uri
-            )
+            mlflow.set_tracking_uri(tracking_uri)
 
             logger.info(
                 "Using SQLite tracking database: %s",
@@ -127,9 +118,7 @@ class MLflowManager:
 
                 self.artifact_location = artifact_path.as_uri()
 
-        experiment = mlflow.get_experiment_by_name(
-            self.experiment_name
-        )
+        experiment = mlflow.get_experiment_by_name(self.experiment_name)
 
         if experiment is None:
 
@@ -145,9 +134,7 @@ class MLflowManager:
 
         else:
 
-            self.experiment_id = (
-                experiment.experiment_id
-            )
+            self.experiment_id = experiment.experiment_id
 
             logger.info(
                 "Using existing experiment '%s' (ID=%s).",
@@ -155,15 +142,11 @@ class MLflowManager:
                 self.experiment_id,
             )
 
-        mlflow.set_experiment(
-            self.experiment_name
-        )
+        mlflow.set_experiment(self.experiment_name)
 
         self.client = MlflowClient()
 
-        logger.info(
-            "MLflow initialization complete."
-        )
+        logger.info("MLflow initialization complete.")
 
     def start_run(
         self,

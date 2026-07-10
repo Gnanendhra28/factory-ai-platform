@@ -9,14 +9,15 @@ from __future__ import annotations
 
 import logging
 
-import optuna
 import pandas as pd
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 
+import optuna
 from src.config.settings import RANDOM_STATE
 from src.evaluation.model_factory import build_model_pipelines
 
 from .search_space import SearchSpace
+
 
 logger = logging.getLogger(__name__)
 

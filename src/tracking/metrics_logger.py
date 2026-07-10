@@ -22,6 +22,7 @@ from typing import Any
 
 import mlflow
 
+
 logger = logging.getLogger(__name__)
 
 
@@ -138,10 +139,7 @@ class MetricsLogger:
             len(metrics),
         )
 
-        cleaned_metrics = {
-            key: float(value)
-            for key, value in metrics.items()
-        }
+        cleaned_metrics = {key: float(value) for key, value in metrics.items()}
 
         mlflow.log_metrics(
             cleaned_metrics,
@@ -229,9 +227,7 @@ class MetricsLogger:
         std_score : float
             Standard deviation.
         """
-        logger.info(
-            "Logging cross-validation metrics."
-        )
+        logger.info("Logging cross-validation metrics.")
 
         self.log_metrics(
             {
@@ -259,9 +255,7 @@ class MetricsLogger:
         number_of_trials : int
             Completed trials.
         """
-        logger.info(
-            "Logging Optuna metrics."
-        )
+        logger.info("Logging Optuna metrics.")
 
         self.log_metric(
             "optuna_best_score",

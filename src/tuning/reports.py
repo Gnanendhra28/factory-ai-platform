@@ -21,8 +21,6 @@ import logging
 from pathlib import Path
 from typing import Any
 
-import optuna
-import pandas as pd
 from optuna.visualization import (
     plot_contour,
     plot_optimization_history,
@@ -30,6 +28,8 @@ from optuna.visualization import (
     plot_param_importances,
     plot_slice,
 )
+
+import optuna
 
 
 logger = logging.getLogger(__name__)

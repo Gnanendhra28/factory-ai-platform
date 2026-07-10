@@ -1,6 +1,6 @@
-import optuna
 import pandas as pd
 
+import optuna
 from src.evaluation.model_factory import build_model_pipelines
 from src.tuning.objective import ObjectiveFactory
 

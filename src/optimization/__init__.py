@@ -33,6 +33,7 @@ from .reports import OptimizationReportGenerator
 from .search_space import SearchSpace
 from .tuner import OptunaTuner
 
+
 __all__ = [
     "SearchSpace",
     "ObjectiveFunction",

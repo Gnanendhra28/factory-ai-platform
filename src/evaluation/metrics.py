@@ -1,7 +1,7 @@
 # src/evaluation/metrics.py
 from __future__ import annotations
 
-from typing import Any, Dict
+from typing import Dict
 
 import numpy as np
 from sklearn.metrics import (

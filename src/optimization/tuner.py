@@ -17,9 +17,9 @@ from pathlib import Path
 from typing import Any
 
 import joblib
-import optuna
 import pandas as pd
 
+import optuna
 from src.config.settings import (
     DATABASE_DIR,
     OPTUNA_STUDIES_DIR,
@@ -27,6 +27,7 @@ from src.config.settings import (
 )
 
 from .objective import ObjectiveFunction
+
 
 logger = logging.getLogger(__name__)
 
@@ -59,10 +60,7 @@ class OptunaTuner:
         self.y = y
         self.model_name = model_name
 
-        self.study_name = (
-            study_name
-            or f"{model_name}_optimization"
-        )
+        self.study_name = study_name or f"{model_name}_optimization"
 
         DATABASE_DIR.mkdir(
             parents=True,
@@ -76,9 +74,7 @@ class OptunaTuner:
 
         self.database_path = DATABASE_DIR / "optuna.db"
 
-        self.storage = (
-            f"sqlite:///{self.database_path.as_posix()}"
-        )
+        self.storage = f"sqlite:///{self.database_path.as_posix()}"
 
         self.study: optuna.Study | None = None
 
@@ -113,9 +109,7 @@ class OptunaTuner:
             load_if_exists=True,
         )
 
-        logger.info(
-            "Study ready."
-        )
+        logger.info("Study ready.")
 
         return self.study
 
@@ -159,9 +153,7 @@ class OptunaTuner:
             show_progress_bar=show_progress_bar,
         )
 
-        logger.info(
-            "Optimization completed."
-        )
+        logger.info("Optimization completed.")
 
         logger.info(
             "Best Score : %.6f",
@@ -185,9 +177,7 @@ class OptunaTuner:
     ) -> optuna.trial.FrozenTrial:
 
         if self.study is None:
-            raise RuntimeError(
-                "Optimization has not been executed."
-            )
+            raise RuntimeError("Optimization has not been executed.")
 
         return self.study.best_trial
 
@@ -197,9 +187,7 @@ class OptunaTuner:
     ) -> dict[str, Any]:
 
         if self.study is None:
-            raise RuntimeError(
-                "Optimization has not been executed."
-            )
+            raise RuntimeError("Optimization has not been executed.")
 
         return self.study.best_params
 
@@ -209,13 +197,9 @@ class OptunaTuner:
     ) -> float:
 
         if self.study is None:
-            raise RuntimeError(
-                "Optimization has not been executed."
-            )
+            raise RuntimeError("Optimization has not been executed.")
 
-        return float(
-            self.study.best_value
-        )
+        return float(self.study.best_value)
 
     @property
     def trials_dataframe(
@@ -223,9 +207,7 @@ class OptunaTuner:
     ) -> pd.DataFrame:
 
         if self.study is None:
-            raise RuntimeError(
-                "Optimization has not been executed."
-            )
+            raise RuntimeError("Optimization has not been executed.")
 
         return self.study.trials_dataframe()
 
@@ -245,14 +227,9 @@ class OptunaTuner:
         """
 
         if self.study is None:
-            raise RuntimeError(
-                "No study available."
-            )
+            raise RuntimeError("No study available.")
 
-        output_path = (
-            OPTUNA_STUDIES_DIR
-            / f"{self.study_name}.pkl"
-        )
+        output_path = OPTUNA_STUDIES_DIR / f"{self.study_name}.pkl"
 
         joblib.dump(
             self.study,
@@ -297,21 +274,13 @@ class OptunaTuner:
         """
 
         if self.study is None:
-            raise RuntimeError(
-                "No study available."
-            )
+            raise RuntimeError("No study available.")
 
         return {
             "study_name": self.study.study_name,
             "best_trial": self.study.best_trial.number,
-            "best_score": float(
-                self.study.best_value
-            ),
+            "best_score": float(self.study.best_value),
             "best_parameters": self.study.best_params,
-            "number_of_trials": len(
-                self.study.trials
-            ),
-            "database": str(
-                self.database_path
-            ),
+            "number_of_trials": len(self.study.trials),
+            "database": str(self.database_path),
         }

@@ -100,7 +100,7 @@ def _extract_feature_names_from_pipeline(model: Pipeline) -> list[str]:
     try:
         names = preprocessor.get_feature_names_out()
         return [str(n) for n in names]
-    except Exception:
+    except (AttributeError, NotImplementedError):
         return []
 
 

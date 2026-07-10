@@ -26,7 +26,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import joblib
 import pandas as pd
 
 from src.config.settings import (
@@ -34,19 +33,16 @@ from src.config.settings import (
     PROCESSED_DATA_DIR,
     REPORTS_DIR,
 )
-
+from src.explainability.xai_pipeline import (
+    ExplainabilityPipeline,
+)
+from src.optimization.optuna_pipeline import (
+    OptimizationResult,
+    OptunaPipeline,
+)
 from src.pipeline.train_pipeline import (
     prepare_dataset,
     run as run_training_pipeline,
-)
-
-from src.optimization.optuna_pipeline import (
-    OptunaPipeline,
-    OptimizationResult,
-)
-
-from src.explainability.xai_pipeline import (
-    ExplainabilityPipeline,
 )
 
 from .artifact_logger import ArtifactLogger
@@ -116,9 +112,7 @@ class MLflowPipeline:
         Initialize pipeline.
         """
 
-        logger.info(
-            "Initializing Enterprise MLflow Pipeline..."
-        )
+        logger.info("Initializing Enterprise MLflow Pipeline...")
 
         self.experiment_name = experiment_name
 
@@ -157,10 +151,7 @@ class MLflowPipeline:
         Load processed dataset and prepare features.
         """
 
-        dataset_path = (
-            PROCESSED_DATA_DIR
-            / "processed_ai4i.csv"
-        )
+        dataset_path = PROCESSED_DATA_DIR / "processed_ai4i.csv"
 
         logger.info(
             "Loading processed dataset from %s",
@@ -209,11 +200,7 @@ class MLflowPipeline:
         Log best model metrics.
         """
 
-        summary = (
-            self.training_result
-            .summary_df
-            .iloc[0]
-        )
+        summary = self.training_result.summary_df.iloc[0]
 
         metrics = {}
 
@@ -247,9 +234,7 @@ class MLflowPipeline:
         Upload reports and model artifacts.
         """
 
-        logger.info(
-            "Logging MLflow artifacts..."
-        )
+        logger.info("Logging MLflow artifacts...")
 
         self.artifact_logger.log_directory(
             self.training_result.reports_dir,
@@ -262,9 +247,7 @@ class MLflowPipeline:
         )
 
         self.artifact_logger.log_directory(
-            self.explainability_result[
-                "report_directory"
-            ],
+            self.explainability_result["report_directory"],
             artifact_path="explainability_reports",
         )
 
@@ -273,10 +256,7 @@ class MLflowPipeline:
             artifact_path="models",
         )
 
-        feature_file = (
-            MODELS_DIR
-            / "feature_columns.pkl"
-        )
+        feature_file = MODELS_DIR / "feature_columns.pkl"
 
         if feature_file.exists():
 
@@ -284,6 +264,7 @@ class MLflowPipeline:
                 feature_file,
                 artifact_path="models",
             )
+
     # ------------------------------------------------------------------
     # Model Registration
     # ------------------------------------------------------------------
@@ -295,13 +276,9 @@ class MLflowPipeline:
         Register the best trained model with MLflow.
         """
 
-        logger.info(
-            "Registering best model..."
-        )
+        logger.info("Registering best model...")
 
-        model_name = (
-            "SmartFactoryAIModel"
-        )
+        model_name = "SmartFactoryAIModel"
 
         try:
 
@@ -313,32 +290,23 @@ class MLflowPipeline:
                 ),
             )
 
-            model_uri = (
-                f"runs:/{self.tracker.get_run_id()}/model"
+            model_uri = f"runs:/{self.tracker.get_run_id()}/model"
+
+            version = self.registry.register_model(
+                model_uri=model_uri,
+                model_name=model_name,
+                description=(
+                    "Automatically registered from " "Enterprise MLflow Pipeline."
+                ),
             )
 
-            version = (
-                self.registry.register_model(
-                    model_uri=model_uri,
-                    model_name=model_name,
-                    description=(
-                        "Automatically registered from "
-                        "Enterprise MLflow Pipeline."
-                    ),
-                )
-            )
-
-            logger.info(
-                "Model registered successfully."
-            )
+            logger.info("Model registered successfully.")
 
             return version
 
         except Exception:
 
-            logger.exception(
-                "Model registration failed."
-            )
+            logger.exception("Model registration failed.")
 
             return None
 
@@ -358,14 +326,9 @@ class MLflowPipeline:
             Report directory.
         """
 
-        logger.info(
-            "Generating MLflow reports..."
-        )
+        logger.info("Generating MLflow reports...")
 
-        report_dir = (
-            REPORTS_DIR
-            / "mlflow"
-        )
+        report_dir = REPORTS_DIR / "mlflow"
 
         report_dir.mkdir(
             parents=True,
@@ -391,21 +354,14 @@ class MLflowPipeline:
         """
 
         logger.info("=" * 80)
-        logger.info(
-            "Running Training Pipeline"
-        )
+        logger.info("Running Training Pipeline")
         logger.info("=" * 80)
 
         start = time.perf_counter()
 
-        self.training_result = (
-            run_training_pipeline()
-        )
+        self.training_result = run_training_pipeline()
 
-        execution_time = (
-            time.perf_counter()
-            - start
-        )
+        execution_time = time.perf_counter() - start
 
         self.metrics_logger.log_execution_time(
             stage="training",
@@ -424,23 +380,16 @@ class MLflowPipeline:
         """
 
         logger.info("=" * 80)
-        logger.info(
-            "Running Optuna Pipeline"
-        )
+        logger.info("Running Optuna Pipeline")
         logger.info("=" * 80)
 
         start = time.perf_counter()
 
         pipeline = OptunaPipeline()
 
-        self.optimization_result = (
-            pipeline.run()
-        )
+        self.optimization_result = pipeline.run()
 
-        execution_time = (
-            time.perf_counter()
-            - start
-        )
+        execution_time = time.perf_counter() - start
 
         self.metrics_logger.log_execution_time(
             stage="optimization",
@@ -450,8 +399,7 @@ class MLflowPipeline:
         self.metrics_logger.log_optuna_metrics(
             best_score=self.optimization_result.best_score,
             number_of_trials=sum(
-                len(study.trials)
-                for study in self.optimization_result.studies.values()
+                len(study.trials) for study in self.optimization_result.studies.values()
             ),
         )
 
@@ -467,9 +415,7 @@ class MLflowPipeline:
         """
 
         logger.info("=" * 80)
-        logger.info(
-            "Running Explainability Pipeline"
-        )
+        logger.info("Running Explainability Pipeline")
         logger.info("=" * 80)
 
         start = time.perf_counter()
@@ -481,14 +427,9 @@ class MLflowPipeline:
             X=X,
         )
 
-        self.explainability_result = (
-            pipeline.run()
-        )
+        self.explainability_result = pipeline.run()
 
-        execution_time = (
-            time.perf_counter()
-            - start
-        )
+        execution_time = time.perf_counter() - start
 
         self.metrics_logger.log_execution_time(
             stage="explainability",
@@ -496,12 +437,11 @@ class MLflowPipeline:
         )
 
         self.metrics_logger.log_shap_metrics(
-            number_of_features=len(
-                self.training_result.feature_columns
-            ),
+            number_of_features=len(self.training_result.feature_columns),
             number_of_samples=len(X),
         )
-            # ------------------------------------------------------------------
+
+    # ------------------------------------------------------------------
     # Pipeline Runner
     # ------------------------------------------------------------------
 
@@ -518,9 +458,7 @@ class MLflowPipeline:
         """
 
         logger.info("=" * 80)
-        logger.info(
-            "Starting Enterprise MLflow Pipeline"
-        )
+        logger.info("Starting Enterprise MLflow Pipeline")
         logger.info("=" * 80)
 
         registered_model = None
@@ -584,27 +522,18 @@ class MLflowPipeline:
             # Registry
             # ----------------------------------------------------------
 
-            registered_model = (
-                self._register_best_model()
-            )
+            registered_model = self._register_best_model()
 
             # ----------------------------------------------------------
             # Reports
             # ----------------------------------------------------------
 
-            report_directory = (
-                self._generate_reports()
-            )
+            report_directory = self._generate_reports()
 
-            run_id = (
-                self.tracker.get_run_id()
-                or ""
-            )
+            run_id = self.tracker.get_run_id() or ""
 
         logger.info("=" * 80)
-        logger.info(
-            "Enterprise MLflow Pipeline Completed Successfully."
-        )
+        logger.info("Enterprise MLflow Pipeline Completed Successfully.")
         logger.info("=" * 80)
 
         logger.info(
@@ -655,12 +584,7 @@ def main() -> None:
 
     logging.basicConfig(
         level=logging.INFO,
-        format=(
-            "%(asctime)s | "
-            "%(levelname)s | "
-            "%(name)s | "
-            "%(message)s"
-        ),
+        format=("%(asctime)s | " "%(levelname)s | " "%(name)s | " "%(message)s"),
     )
 
     pipeline = MLflowPipeline()
@@ -668,9 +592,7 @@ def main() -> None:
     result = pipeline.run()
 
     logger.info("=" * 80)
-    logger.info(
-        "MLflow Pipeline Summary"
-    )
+    logger.info("MLflow Pipeline Summary")
     logger.info("=" * 80)
 
     logger.info(

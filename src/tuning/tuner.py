@@ -20,14 +20,12 @@ from __future__ import annotations
 
 import json
 import logging
-from pathlib import Path
-from typing import Any
 
 import joblib
-import optuna
 from optuna.pruners import MedianPruner
 from optuna.samplers import TPESampler
 
+import optuna
 from src.config.settings import (
     MODELS_DIR,
     RANDOM_STATE,

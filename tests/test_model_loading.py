@@ -54,9 +54,7 @@ class TestModelLoading:
         Verify model is a sklearn Pipeline.
         """
 
-        model = joblib.load(
-            MODELS_DIR / "best_model.pkl"
-        )
+        model = joblib.load(MODELS_DIR / "best_model.pkl")
 
         assert isinstance(
             model,
@@ -70,9 +68,7 @@ class TestModelLoading:
         Model must implement predict().
         """
 
-        model = joblib.load(
-            MODELS_DIR / "best_model.pkl"
-        )
+        model = joblib.load(MODELS_DIR / "best_model.pkl")
 
         assert hasattr(
             model,
@@ -86,9 +82,7 @@ class TestModelLoading:
         Model must implement predict_proba().
         """
 
-        model = joblib.load(
-            MODELS_DIR / "best_model.pkl"
-        )
+        model = joblib.load(MODELS_DIR / "best_model.pkl")
 
         assert hasattr(
             model,

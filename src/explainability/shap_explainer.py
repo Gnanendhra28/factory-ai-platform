@@ -35,7 +35,6 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from xgboost import XGBClassifier
 
-from src import pipeline
 
 
 logger = logging.getLogger(__name__)
@@ -305,11 +304,8 @@ class SHAPExplainer:
 
         explanation = self.shap_values[index]
 
-    # SHAP >= 0.45 returns multi-output explanations
-        if (
-            hasattr(explanation, "values")
-            and explanation.values.ndim == 2
-        ):
+        # SHAP >= 0.45 returns multi-output explanations
+        if hasattr(explanation, "values") and explanation.values.ndim == 2:
             logger.info(
                 "Selecting positive class explanation for instance %d",
                 index,
@@ -318,12 +314,18 @@ class SHAPExplainer:
             explanation = explanation[..., 1]
 
         return explanation
+
     # ---------------------------------------------------------
     # Expected Value
     # ---------------------------------------------------------
 
     @property
-    def expected_value(self):
+    def expected_value(
+        self,
+        ) -> Any:
+        """
+        Return expected value for the model.
+        """
 
         value = self.explainer.expected_value
 
@@ -338,7 +340,12 @@ class SHAPExplainer:
     # ---------------------------------------------------------
 
     @property
-    def shap_values(self):
+    def shap_values(
+        self,
+        ) -> Any:
+        """
+        Return cached SHAP values or compute if not available.
+        """
 
         if not hasattr(self, "_cached_shap_values"):
 

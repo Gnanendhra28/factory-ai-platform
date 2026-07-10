@@ -22,6 +22,7 @@ from typing import Any, Dict, Generator, Optional
 
 import mlflow
 
+
 logger = logging.getLogger(__name__)
 
 
@@ -145,9 +146,7 @@ class ExperimentTracker:
         columns : int
             Number of columns.
         """
-        logger.info(
-            "Logging dataset metadata."
-        )
+        logger.info("Logging dataset metadata.")
 
         tags = {
             "dataset.name": dataset_name,
@@ -176,9 +175,7 @@ class ExperimentTracker:
         stage : str
             Pipeline stage.
         """
-        logger.info(
-            "Logging pipeline source metadata."
-        )
+        logger.info("Logging pipeline source metadata.")
 
         tags = {
             "source": source,
@@ -200,9 +197,7 @@ class ExperimentTracker:
         commit_hash : str
             Current Git commit SHA.
         """
-        logger.info(
-            "Logging Git commit hash."
-        )
+        logger.info("Logging Git commit hash.")
 
         self.set_tag(
             "git.commit",
@@ -221,9 +216,7 @@ class ExperimentTracker:
         username : str
             Username executing the experiment.
         """
-        logger.info(
-            "Logging experiment user."
-        )
+        logger.info("Logging experiment user.")
 
         self.set_tag(
             "user",
@@ -242,9 +235,7 @@ class ExperimentTracker:
         environment : str
             Environment name (development, staging, production).
         """
-        logger.info(
-            "Logging execution environment."
-        )
+        logger.info("Logging execution environment.")
 
         self.set_tag(
             "environment",
