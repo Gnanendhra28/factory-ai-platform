@@ -35,8 +35,6 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from xgboost import XGBClassifier
 
-
-
 logger = logging.getLogger(__name__)
 
 
@@ -322,7 +320,7 @@ class SHAPExplainer:
     @property
     def expected_value(
         self,
-        ) -> Any:
+    ) -> Any:
         """
         Return expected value for the model.
         """
@@ -342,7 +340,7 @@ class SHAPExplainer:
     @property
     def shap_values(
         self,
-        ) -> Any:
+    ) -> Any:
         """
         Return cached SHAP values or compute if not available.
         """

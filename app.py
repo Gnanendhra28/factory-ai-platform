@@ -19,7 +19,7 @@ import logging
 
 import uvicorn
 
-from src.serving.api import app
+from src.serving.api import app as app  # noqa: F401
 
 logger = logging.getLogger(__name__)
 

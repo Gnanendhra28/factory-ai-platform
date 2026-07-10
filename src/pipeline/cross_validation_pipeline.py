@@ -158,7 +158,6 @@ def run() -> None:
         ),
     )
 
-    # Save the fitted best model too, so the CV pipeline can directly feed deployment later.
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     joblib.dump(best_model, MODELS_DIR / "best_model_cv.pkl")
 

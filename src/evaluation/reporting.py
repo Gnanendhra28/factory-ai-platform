@@ -10,16 +10,17 @@ import matplotlib
 
 matplotlib.use("Agg")  # Headless/server-safe backend
 
-import matplotlib.pyplot as plt
-import numpy as np
-import pandas as pd
-from sklearn.metrics import (
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+from sklearn.metrics import (  # noqa: E402
     ConfusionMatrixDisplay,
     auc,
     precision_recall_curve,
     roc_curve,
 )
-from sklearn.pipeline import Pipeline
+from sklearn.pipeline import Pipeline  # noqa: E402
 
 
 def save_confusion_matrix_plot(
@@ -192,18 +193,44 @@ def generate_training_report(
         ],
         ascending=False,
     ).to_html(index=False, classes="table", border=0)
-
-    fold_table = fold_df.to_html(index=False, classes="table", border=0)
+    fold_table = fold_df.to_html(
+        index=False,
+        classes="table",
+        border=0,
+    )
 
     feature_importance_html = ""
-    if feature_importance_path and feature_importance_path.exists():
+
+    if (
+        feature_importance_path
+        and feature_importance_path.exists()
+    ):
+        artifact = html.escape(
+            str(
+                feature_importance_path.relative_to(
+                    reports_dir.parent
+                )
+            )
+        )
+
+        image = html.escape(
+            feature_importance_path.name
+        )
+
         feature_importance_html = f"""
-        <section>
-            <h2>Feature Importance</h2>
-            <p>Generated artifact: <code>{html.escape(str(feature_importance_path.relative_to(reports_dir.parent)))}</code></p>
-            <img src="{html.escape(feature_importance_path.name)}" alt="Feature Importance" style="max-width: 100%; height: auto;">
-        </section>
-        """
+    <section>
+        <h2>Feature Importance</h2>
+        <p>
+            Generated artifact:
+            <code>{artifact}</code>
+        </p>
+        <img
+            src="{image}"
+            alt="Feature Importance"
+            style="max-width:100%;height:auto;"
+        >
+    </section>
+    """
 
     html_content = f"""
     <!doctype html>

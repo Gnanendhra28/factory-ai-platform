@@ -147,7 +147,8 @@ def build_model_pipelines(X, random_state: int = 42) -> Dict[str, Pipeline]:
         )
     else:  # pragma: no cover
         raise ImportError(
-            "xgboost is not installed. Install it or remove XGBoost from the model list."
+            "xgboost is not installed."
+            " Install it or remove XGBoost from the model list."
         ) from _XGBOOST_IMPORT_ERROR
 
     if LGBMClassifier is not None:
@@ -171,7 +172,8 @@ def build_model_pipelines(X, random_state: int = 42) -> Dict[str, Pipeline]:
         )
     else:  # pragma: no cover
         raise ImportError(
-            "lightgbm is not installed. Install it or remove LightGBM from the model list."
+            "lightgbm is not installed."
+            " Install it or remove LightGBM from the model list."
         ) from _LIGHTGBM_IMPORT_ERROR
 
     return model_pipelines

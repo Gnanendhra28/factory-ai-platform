@@ -20,26 +20,9 @@ from fastapi.testclient import TestClient
 from app import app
 from src.config.settings import MODELS_DIR
 
-
-# ==========================================================
-# FastAPI Client
-# ==========================================================
-
-
-@pytest.fixture(scope="session")
-def client() -> TestClient:
-    """
-    Create a reusable FastAPI TestClient.
-
-    Returns
-    -------
-    TestClient
-    """
-    return TestClient(app)
-
-
 # ==========================================================
 # Load Model
+
 # ==========================================================
 
 
