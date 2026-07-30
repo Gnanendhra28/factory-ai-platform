@@ -90,18 +90,20 @@ class Preprocessor:
         wear = df["Tool wear [min]"]
 
         # ---------------------------------------------------------------------
-        # Feature Engineering
+        # Feature Engineering (Matching src/features/engineer.py)
         # ---------------------------------------------------------------------
 
         df["Temperature Difference"] = process_temp - air_temp
 
-        df["Power Estimate"] = 2.0 * 3.141592653589793 * speed * torque / 60000
+        df["Power Estimate"] = torque * speed
 
         df["Wear Rate"] = wear / (speed + 1)
 
-        df["Temperature Stress"] = df["Temperature Difference"] * torque
+        df["Temperature Stress"] = process_temp * torque
 
-        df["Health Score"] = speed / (wear + 1)
+        health = 100 - (wear * 0.2) - (df["Temperature Difference"] * 1.5)
+
+        df["Health Score"] = health.clip(0, 100)
 
         logger.info("Inference preprocessing completed successfully.")
 

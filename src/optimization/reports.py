@@ -126,19 +126,23 @@ class OptimizationReportGenerator:
 
     def parameter_importance(
         self,
-    ) -> Path:
+    ) -> Path | None:
         """
         Generate parameter importance report.
         """
 
-        figure = plot_param_importances(
-            self.study,
-        )
+        try:
+            figure = plot_param_importances(
+                self.study,
+            )
 
-        return self._save_html(
-            figure,
-            "parameter_importance.html",
-        )
+            return self._save_html(
+                figure,
+                "parameter_importance.html",
+            )
+        except Exception as exc:
+            logger.warning("Parameter importance plot skipped: %s", exc)
+            return None
 
     def parallel_coordinate(
         self,

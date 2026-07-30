@@ -670,6 +670,16 @@ def select_best_model(
             f"{list(metric_mapping.keys())}"
         )
 
+    if isinstance(evaluation_results, pd.DataFrame):
+        if evaluation_results.empty:
+            raise ValueError("No evaluation results were provided.")
+        if "model" in evaluation_results.columns:
+            best_name = str(evaluation_results.iloc[0]["model"])
+        else:
+            best_name = str(evaluation_results.index[0])
+        logger.info("Best model selected from DataFrame: %s", best_name)
+        return best_name
+
     if not evaluation_results:
         raise ValueError("No evaluation results were provided.")
 
@@ -686,7 +696,7 @@ def select_best_model(
     best_result = evaluation_results[best_name]
 
     logger.info(
-        "Best model selected: %s " "(%s = %.4f)",
+        "Best model selected: %s (%s = %.4f)",
         best_name,
         metric,
         getattr(

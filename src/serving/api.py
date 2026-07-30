@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import logging
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException, status
 from fastapi.responses import JSONResponse
 
@@ -28,6 +30,32 @@ from src.serving.schemas import (
 
 
 logger = logging.getLogger(__name__)
+
+# ---------------------------------------------------------------------
+# Prediction Service & Lifespan Handler
+# ---------------------------------------------------------------------
+
+prediction_service = PredictionService()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """
+    Initialize application resources during startup.
+    """
+
+    logger.info("Starting SmartFactory API.")
+
+    try:
+        prediction_service.load_model()
+        logger.info("Prediction model loaded successfully.")
+    except Exception as exc:
+        logger.exception("Failed to load prediction model.")
+
+    yield
+
+    logger.info("Shutting down SmartFactory API.")
+
 
 # ---------------------------------------------------------------------
 # FastAPI Application
@@ -49,31 +77,8 @@ Features
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
+    lifespan=lifespan,
 )
-
-# ---------------------------------------------------------------------
-# Prediction Service
-# ---------------------------------------------------------------------
-
-prediction_service = PredictionService()
-
-
-@app.on_event("startup")
-def startup_event() -> None:
-    """
-    Initialize application resources during startup.
-    """
-
-    logger.info("Starting SmartFactory API.")
-
-    try:
-        prediction_service.load_model()
-
-        logger.info("Prediction model loaded successfully.")
-
-    except Exception as exc:
-        logger.exception("Failed to load prediction model.")
-        raise RuntimeError("Application startup failed.") from exc
 
 
 # ---------------------------------------------------------------------

@@ -161,7 +161,7 @@ class SHAPExplainer:
 
             return shap.LinearExplainer(
                 self.model,
-                self.X,
+                self.transformed_X,
             )
 
         raise TypeError("Unsupported model type: " f"{type(self.model).__name__}")

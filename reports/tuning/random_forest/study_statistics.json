@@ -1,0 +1,19 @@
+{
+    "best_parameters": {
+        "bootstrap": true,
+        "max_depth": 29,
+        "max_features": "sqrt",
+        "min_samples_leaf": 6,
+        "min_samples_split": 15,
+        "n_estimators": 300
+    },
+    "best_trial": 0,
+    "best_value": 1.0,
+    "completed_trials": 13,
+    "direction": "2",
+    "failed_trials": 0,
+    "model_name": "random_forest",
+    "number_of_trials": 13,
+    "pruned_trials": 0,
+    "study_name": "random_forest"
+}

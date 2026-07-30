@@ -102,22 +102,21 @@ class OptunaReportGenerator:
         Generate all interactive HTML reports.
         """
 
-        logger.info("Generating HTML reports...")
-
         plots = {
             "optimization_history.html": plot_optimization_history(self.study),
-            "parameter_importance.html": plot_param_importances(self.study),
             "slice.html": plot_slice(self.study),
             "parallel_coordinate.html": plot_parallel_coordinate(self.study),
         }
 
         try:
+            plots["parameter_importance.html"] = plot_param_importances(self.study)
+        except Exception as exc:
+            logger.warning("Parameter importance plot skipped: %s", exc)
 
+        try:
             plots["contour.html"] = plot_contour(self.study)
-
-        except Exception:
-
-            logger.warning("Contour plot skipped.")
+        except Exception as exc:
+            logger.warning("Contour plot skipped: %s", exc)
 
         for filename, figure in plots.items():
 
