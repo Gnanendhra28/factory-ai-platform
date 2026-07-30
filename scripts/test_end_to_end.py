@@ -24,27 +24,32 @@ project_root = Path(__file__).resolve().parents[1]
 if str(project_root) not in sys.path:
     sys.path.insert(0, str(project_root))
 
-from fastapi.testclient import TestClient
+from fastapi.testclient import TestClient  # noqa: E402
 
-from app import app
-from src.config.settings import (
+from app import app  # noqa: E402
+from src.config.settings import (  # noqa: E402
     MODELS_DIR,
-    PROCESSED_DATA_DIR,
     RANDOM_STATE,
-    REPORTS_DIR,
     ensure_directories,
 )
-from src.data.cleaner import clean_data
-from src.data.loader import load_data
-from src.data.save_data import save_processed_data
-from src.data.validator import validate_data
-from src.evaluation.cross_validation import evaluate_models_with_cv, select_best_model
-from src.evaluation.model_factory import build_model_pipelines
-from src.explainability.shap_explainer import SHAPExplainer
-from src.features.engineer import create_features
-from src.pipeline.train_pipeline import prepare_dataset, save_feature_columns, save_model
-from src.tracking.mlflow_manager import MLflowManager
-from src.tuning.optuna_pipeline import OptunaPipeline
+from src.data.cleaner import clean_data  # noqa: E402
+from src.data.loader import load_data  # noqa: E402
+from src.data.save_data import save_processed_data  # noqa: E402
+from src.data.validator import validate_data  # noqa: E402
+from src.evaluation.cross_validation import (  # noqa: E402
+    evaluate_models_with_cv,
+    select_best_model,
+)
+from src.evaluation.model_factory import build_model_pipelines  # noqa: E402
+from src.explainability.shap_explainer import SHAPExplainer  # noqa: E402
+from src.features.engineer import create_features  # noqa: E402
+from src.pipeline.train_pipeline import (  # noqa: E402
+    prepare_dataset,
+    save_feature_columns,
+    save_model,
+)
+from src.tracking.mlflow_manager import MLflowManager  # noqa: E402
+from src.tuning.optuna_pipeline import OptunaPipeline  # noqa: E402
 
 logging.basicConfig(
     level=logging.INFO,
@@ -75,7 +80,10 @@ def run_e2e_verification():
     # 4. Feature Engineering
     engineered_df = create_features(cleaned_df)
     save_processed_data(engineered_df)
-    logger.info("✓ 4. Feature Engineering Generated Expected Features: %s", list(engineered_df.columns[-5:]))
+    logger.info(
+        "✓ 4. Feature Engineering Generated Expected Features: %s",
+        list(engineered_df.columns[-5:]),
+    )
 
     # 5. Dataset Preparation
     X, y = prepare_dataset(engineered_df)
@@ -90,7 +98,10 @@ def run_e2e_verification():
         n_splits=5,
         random_state=RANDOM_STATE,
     )
-    logger.info("✓ 6. 5-Fold Stratified Cross-Validation Completed for %d Models", len(models))
+    logger.info(
+        "✓ 6. 5-Fold Stratified Cross-Validation Completed for %d Models",
+        len(models),
+    )
 
     # 7. Model Selection & Full Training
     best_model_name = select_best_model(summary_df)
@@ -107,7 +118,10 @@ def run_e2e_verification():
         y=y,
     )
     optuna_res = optuna_pipe.run(n_trials=3)
-    logger.info("✓ 8. Optuna Optimization Completed. Best Score: %.4f", optuna_res["best_score"])
+    logger.info(
+        "✓ 8. Optuna Optimization Completed. Best Score: %.4f",
+        optuna_res["best_score"],
+    )
 
     # 9. SHAP Explainability
     logger.info("Generating SHAP Explanations...")
@@ -118,7 +132,9 @@ def run_e2e_verification():
 
     # 10. MLflow Tracking
     logger.info("Logging to MLflow...")
-    with MLflowManager(experiment_name="EndToEnd_Verification_Experiment") as manager:
+    with MLflowManager(
+        experiment_name="EndToEnd_Verification_Experiment"
+    ) as manager:
         manager.start_run(run_name="E2E_Test_Run")
         client = manager.get_client()
         assert client is not None
@@ -139,7 +155,9 @@ def run_e2e_verification():
     health_resp = client.get("/health")
     assert health_resp.status_code == 200
     assert health_resp.json()["status"] == "healthy"
-    logger.info("✓ 12a. FastAPI Health Endpoint Responded: %s", health_resp.json())
+    logger.info(
+        "✓ 12a. FastAPI Health Endpoint Responded: %s", health_resp.json()
+    )
 
     # Prediction Request
     sample_payload = {

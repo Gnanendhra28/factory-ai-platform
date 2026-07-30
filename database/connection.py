@@ -29,7 +29,11 @@ try:
     with engine.connect() as conn:
         conn.execute(text("SELECT 1"))
 except (OperationalError, Exception) as exc:
-    logger.warning("PostgreSQL unreachable at %s (%s). Falling back to SQLite.", DATABASE_URL, exc)
+    logger.warning(
+        "PostgreSQL unreachable at %s (%s). Falling back to SQLite.",
+        DATABASE_URL,
+        exc,
+    )
     sqlite_path = Path(__file__).resolve().parent / "smartfactory.db"
     sqlite_url = f"sqlite:///{sqlite_path}"
     engine = create_engine(sqlite_url)

@@ -6,8 +6,6 @@ from __future__ import annotations
 
 import pandas as pd
 import pytest
-from sklearn.linear_model import LogisticRegression
-from sklearn.ensemble import RandomForestClassifier
 
 from src.evaluation.model_factory import build_model_pipelines
 from src.explainability.shap_explainer import SHAPExplainer

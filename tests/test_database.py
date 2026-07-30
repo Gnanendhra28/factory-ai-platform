@@ -5,7 +5,6 @@ Unit tests for Database layer.
 from __future__ import annotations
 
 import pandas as pd
-import pytest
 from sqlalchemy import text
 
 from database.connection import engine

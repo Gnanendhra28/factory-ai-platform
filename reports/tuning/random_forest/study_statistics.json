@@ -9,11 +9,11 @@
     },
     "best_trial": 0,
     "best_value": 1.0,
-    "completed_trials": 13,
+    "completed_trials": 15,
     "direction": "2",
     "failed_trials": 0,
     "model_name": "random_forest",
-    "number_of_trials": 13,
+    "number_of_trials": 15,
     "pruned_trials": 0,
     "study_name": "random_forest"
 }

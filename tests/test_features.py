@@ -5,7 +5,6 @@ Unit tests for Feature Engineering.
 from __future__ import annotations
 
 import pandas as pd
-import pytest
 
 from src.features.engineer import create_features
 

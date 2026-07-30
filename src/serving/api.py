@@ -49,7 +49,7 @@ async def lifespan(app: FastAPI):
     try:
         prediction_service.load_model()
         logger.info("Prediction model loaded successfully.")
-    except Exception as exc:
+    except Exception:
         logger.exception("Failed to load prediction model.")
 
     yield

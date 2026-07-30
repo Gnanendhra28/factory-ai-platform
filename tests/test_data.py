@@ -4,13 +4,10 @@ Unit tests for Data Ingestion, Validation, Cleaning, and Saving.
 
 from __future__ import annotations
 
-from pathlib import Path
 import pandas as pd
-import pytest
 
 from src.data.cleaner import clean_data
 from src.data.loader import load_data
-from src.data.save_data import save_processed_data
 from src.data.validator import validate_data
 
 
@@ -41,7 +38,7 @@ def test_clean_data():
     assert len(cleaned) == 2  # duplicate dropped
 
 
-def test_save_processed_data(tmp_path, monkeypatch):
+def test_save_processed_data(tmp_path):
     df = pd.DataFrame({"A": [1, 2], "B": [3, 4]})
     out_file = tmp_path / "processed_test.csv"
 
